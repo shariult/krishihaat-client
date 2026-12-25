@@ -2,61 +2,72 @@
 
 @plugin "daisyui";
 
+/* ===== Light theme: paddy green + mango orange ===== */
 @plugin "daisyui/theme" {
   name: "brand";
   default: true;
   color-scheme: light;
 
-  --color-base-50: var(--color-gray-50);
-  --color-base-100: var(--color-gray-100);
-  --color-base-200: var(--color-gray-200);
-  --color-base-300: var(--color-gray-300);
-  --color-base-content: var(--color-gray-900);
+  --color-base-50: hsl(100 30% 99%);
+  --color-base-100: hsl(100 22% 96%);
+  --color-base-200: hsl(100 16% 92%);
+  --color-base-300: hsl(100 12% 84%);
+  --color-base-content: hsl(150 30% 11%);
 
-  --color-primary: hsl(152, 62%, 30%);
-  --color-primary-content: hsl(0, 0%, 97%);
-  --color-primary-hover: hsl(152, 62%, 24%);
-  --color-muted: var(--color-gray-600);
+  --color-primary: hsl(151 58% 27%);
+  --color-primary-content: hsl(100 40% 98%);
+  --color-primary-hover: hsl(151 58% 21%);
+  --color-muted: hsl(150 10% 36%);
 
-  --color-secondary: var(--color-indigo-600);
-  --color-secondary-content: var(--color-indigo-50);
-  --color-accent: var(--color-teal-400);
-  --color-accent-content: var(--color-teal-950);
-  --color-neutral: var(--color-slate-900);
-  --color-neutral-content: var(--color-slate-200);
+  --color-secondary: hsl(24 92% 50%);
+  --color-secondary-content: hsl(24 80% 10%);
+  --color-accent: hsl(188 70% 30%);
+  --color-accent-content: hsl(188 40% 96%);
+  --color-neutral: hsl(150 30% 14%);
+  --color-neutral-content: hsl(100 20% 90%);
 
-  --color-info: var(--color-sky-400);
+  --color-info: var(--color-sky-500);
   --color-info-content: var(--color-sky-950);
-  --color-success: var(--color-emerald-400);
+  --color-success: var(--color-emerald-500);
   --color-success-content: var(--color-emerald-950);
   --color-warning: var(--color-amber-400);
   --color-warning-content: var(--color-amber-950);
-  --color-error: var(--color-rose-400);
-  --color-error-content: var(--color-rose-950);
+  --color-error: var(--color-rose-500);
+  --color-error-content: var(--color-rose-50);
+
+  --radius-selector: 0.5rem;
+  --radius-field: 0.5rem;
+  --radius-box: 0.75rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
 }
 
+/* ===== Dark theme ===== */
 @plugin "daisyui/theme" {
   name: "brand-dark";
   prefersdark: true;
   color-scheme: dark;
 
-  --color-base-50: var(--color-gray-600);
-  --color-base-100: var(--color-gray-700);
-  --color-base-200: var(--color-gray-800);
-  --color-base-300: var(--color-gray-900);
-  --color-base-content: var(--color-gray-50);
+  --color-base-50: hsl(150 14% 17%);
+  --color-base-100: hsl(150 16% 12%);
+  --color-base-200: hsl(150 16% 9%);
+  --color-base-300: hsl(150 10% 24%);
+  --color-base-content: hsl(100 20% 94%);
 
-  --color-primary: hsl(152, 55%, 42%);
-  --color-primary-content: hsl(152, 40%, 3%);
-  --color-primary-hover: hsl(152, 55%, 50%);
-  --color-muted: var(--color-gray-400);
+  --color-primary: hsl(148 50% 50%);
+  --color-primary-content: hsl(150 50% 7%);
+  --color-primary-hover: hsl(148 50% 58%);
+  --color-muted: hsl(100 8% 70%);
 
-  --color-secondary: var(--color-pink-500);
-  --color-secondary-content: var(--color-pink-50);
-  --color-accent: var(--color-teal-400);
-  --color-accent-content: var(--color-teal-950);
-  --color-neutral: var(--color-slate-800);
-  --color-neutral-content: var(--color-slate-200);
+  --color-secondary: hsl(26 92% 58%);
+  --color-secondary-content: hsl(24 80% 10%);
+  --color-accent: hsl(188 60% 50%);
+  --color-accent-content: hsl(188 80% 8%);
+  --color-neutral: hsl(150 14% 20%);
+  --color-neutral-content: hsl(100 20% 90%);
 
   --color-info: var(--color-sky-400);
   --color-info-content: var(--color-sky-950);
@@ -66,38 +77,52 @@
   --color-warning-content: var(--color-amber-950);
   --color-error: var(--color-rose-400);
   --color-error-content: var(--color-rose-950);
+
+  --radius-selector: 0.5rem;
+  --radius-field: 0.5rem;
+  --radius-box: 0.75rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
 }
 
 @custom-variant dark (&:where([data-theme=brand-dark], [data-theme=brand-dark] *));
 
 @theme {
-  --font-title: var(--font-outfit), Arial, Helvetica, sans-serif;
-  --font-text: var(--font-inter), Arial, Helvetica, sans-serif;
+  --font-title: var(--font-bricolage), Arial, Helvetica, sans-serif;
+  --font-text: var(--font-figtree), Arial, Helvetica, sans-serif;
 
-  --color-primary-hover: hsl(152, 62%, 24%);
-  --color-base-50: var(--color-gray-50);
-  --color-muted: var(--color-gray-600);
+  /* needed so utilities like bg-primary-hover / text-muted / bg-base-50 exist */
+  --color-primary-hover: hsl(151 58% 21%);
+  --color-base-50: hsl(100 30% 99%);
+  --color-muted: hsl(150 10% 36%);
 }
 
 @layer utilities {
   .heading-1 {
-    @apply text-6xl/12 font-light;
+    @apply text-4xl leading-tight font-bold tracking-tight sm:text-5xl lg:text-6xl;
   }
   .heading-2 {
-    @apply text-4xl/8;
+    @apply text-3xl leading-snug font-semibold tracking-tight md:text-4xl;
   }
   .heading-3 {
-    @apply text-xl/8;
+    @apply text-lg leading-snug font-semibold md:text-xl;
   }
   .heading-sub {
-    @apply text-xs tracking-[4px] text-muted uppercase;
+    @apply text-sm font-medium text-primary;
   }
   .btn-box {
-    @apply flex gap-4;
+    @apply flex flex-wrap gap-4;
   }
 }
 
 @layer components {
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
@@ -111,4 +136,20 @@ h4,
 h5,
 h6 {
   font-family: var(--font-title);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

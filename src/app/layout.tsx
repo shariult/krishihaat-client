@@ -1,40 +1,33 @@
 import type { Metadata } from "next";
-import { Outfit, Inter } from "next/font/google";
-
-const outfit = Outfit({
-  variable: "--font-outfix",
-  subsets: ["latin"],
-});
-
-const inter = Inter({
-  variable: "--font-inter",
-  subsets: ["latin"],
-});
-
+import { Bricolage_Grotesque, Figtree } from "next/font/google";
 import "./globals.css";
-import Footer from "@/components/layout/footer/Footer";
 import ToasterProvider from "@/components/ui/common/ToastProvider";
 
+const bricolage = Bricolage_Grotesque({
+  variable: "--font-bricolage",
+  subsets: ["latin"],
+});
+
+const figtree = Figtree({
+  variable: "--font-figtree",
+  subsets: ["latin"],
+});
+
 export const metadata: Metadata = {
-  title: "Next.js Start | Start Modern Web Development",
+  title: "KrishiHaat | Pre-order the harvest, straight from the farmer",
   description:
-    "A practice project to explore and master Next.js features including routing, API handling, and modern React patterns.",
+    "KrishiHaat connects verified farmer groups with city buyers. Pre-order mangoes, lychee, aromatic rice, honey and river fish before harvest and pay securely online.",
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${outfit.variable} ${inter.variable}`}>
+    <html lang="en" className={`${bricolage.variable} ${figtree.variable}`}>
       <body>
-        <main className="min-h-[60vh] bg-white dark:bg-base-300">
-          {children}
-        </main>
-        <Footer />
+        {children}
         <ToasterProvider />
       </body>
     </html>
   );
 }
+
+export default RootLayout;
