@@ -1,76 +1,97 @@
-import React from "react";
-import Link from "next/link";
-import { PiInstagramLogo, PiYoutubeLogo, PiXLogo } from "react-icons/pi";
-import FooterItem from "@/components/layout/footer/FooterItem";
-import FooterSocialLink from "@/components/layout/footer/FooterSocialLink";
+import React, { ComponentPropsWithoutRef } from "react";
+import { PiEnvelopeSimple, PiMapPin, PiPhone } from "react-icons/pi";
 import CompanyLogo from "@/components/ui/common/CompanyLogo";
+import FooterItem from "./FooterItem";
+import FooterSocialLink from "./FooterSocialLink";
+import {
+  cropCategories,
+  footerQuickLinks,
+  siteInfo,
+  socialLinks,
+} from "@/data/appData";
 
-function Footer() {
+type FooterProps = {
+  className?: string;
+} & ComponentPropsWithoutRef<"footer">;
+
+function Footer(props: FooterProps) {
+  const { className, ...rest } = props;
+
   return (
-    <footer className="bg-base-100 border-t border-base-300">
-      <div className="max-w-330 mx-auto px-6 py-20 grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="space-y-3">
-          <CompanyLogo href={"/"} />
-          <p className="text-sm text-muted/80">
-            Lorem ipsum dolor sit, amet consectetur adipisicing elit.
-            Voluptatibus, rerum natus. Quae illo pariatur modi praesentium?
-          </p>
+    <footer
+      className={`border-t border-base-300 bg-base-200 ${className ? className : ""}`}
+      {...rest}
+    >
+      <div className="mx-auto grid w-full max-w-7xl gap-10 px-4 py-14 sm:grid-cols-2 lg:grid-cols-4 lg:px-8">
+        <div className="space-y-4">
+          <CompanyLogo />
+          <p className="max-w-xs text-muted">{siteInfo.tagline}</p>
+          <div className="flex gap-3">
+            {socialLinks.map((item) => {
+              const Icon = item.icon;
+              return (
+                <FooterSocialLink
+                  key={item.id}
+                  href={item.href}
+                  aria-label={item.label}
+                >
+                  <Icon className="text-xl" />
+                </FooterSocialLink>
+              );
+            })}
+          </div>
         </div>
+
+        <nav aria-label="Quick links">
+          <h2 className="heading-3 mb-4">Quick links</h2>
+          <ul className="space-y-2 text-muted">
+            {footerQuickLinks.map((item) => (
+              <FooterItem key={item.id} href={item.href}>
+                {item.label}
+              </FooterItem>
+            ))}
+          </ul>
+        </nav>
+
+        <nav aria-label="Crop categories">
+          <h2 className="heading-3 mb-4">Crop categories</h2>
+          <ul className="space-y-2 text-muted">
+            {cropCategories.map((item) => (
+              <FooterItem
+                key={item.id}
+                href={`/batches?category=${encodeURIComponent(item.title)}`}
+              >
+                {item.title}
+              </FooterItem>
+            ))}
+          </ul>
+        </nav>
 
         <div>
-          <h6 className="footer-title">Quick Links</h6>
-          <ul className="space-y-2 text-sm text-muted/80">
-            <FooterItem href="/">Home</FooterItem>
-            <FooterItem href="/about-us">About Us</FooterItem>
+          <h2 className="heading-3 mb-4">Contact</h2>
+          <ul className="space-y-3 text-muted">
+            <li className="flex items-start gap-3">
+              <PiEnvelopeSimple className="mt-1 shrink-0 text-lg text-primary" />
+              <a className="link link-hover" href={`mailto:${siteInfo.email}`}>
+                {siteInfo.email}
+              </a>
+            </li>
+            <li className="flex items-start gap-3">
+              <PiPhone className="mt-1 shrink-0 text-lg text-primary" />
+              <a className="link link-hover" href={`tel:${siteInfo.phone}`}>
+                {siteInfo.phone}
+              </a>
+            </li>
+            <li className="flex items-start gap-3">
+              <PiMapPin className="mt-1 shrink-0 text-lg text-primary" />
+              <span>{siteInfo.address}</span>
+            </li>
           </ul>
-        </div>
-
-        <div>
-          <h6 className="footer-title">Legal</h6>
-          <ul className="space-y-2 text-sm text-muted/80">
-            <FooterItem href="/privacy-policy">Privacy Policy</FooterItem>
-            <FooterItem href="/terms-of-use">Terms of Use</FooterItem>
-          </ul>
-        </div>
-
-        <div className="flex flex-col gap-8">
-          <div>
-            <h6 className="footer-title">Social Links</h6>
-            <div className="flex gap-2">
-              <FooterSocialLink href={"#"}>
-                <PiXLogo className="text-lg" />
-              </FooterSocialLink>
-
-              <FooterSocialLink href={"#"}>
-                <PiInstagramLogo className="text-lg" />
-              </FooterSocialLink>
-
-              <FooterSocialLink href={"#"}>
-                <PiYoutubeLogo className="text-lg" />
-              </FooterSocialLink>
-            </div>
-          </div>
-
-          <div>
-            <h6 className="footer-title">Newsletter</h6>
-            <form className="flex w-full">
-              <input
-                type="email"
-                required
-                className="input input-bordered w-full rounded-e-none"
-                placeholder="you@email.com"
-              />
-              <button className="btn bg-primary text-primary-content hover:bg-primary-hover rounded-s-none border-none">
-                Join
-              </button>
-            </form>
-          </div>
         </div>
       </div>
 
-      {/* copyright */}
-      <div className="border-t border-base-300 py-4 text-center text-xs opacity-70">
-        &copy; 2026 Shariul. All rights reserved.
+      <div className="border-t border-base-300 py-5 text-center text-sm text-muted">
+        &copy; {siteInfo.copyrightYear} {siteInfo.name}. All rights reserved.
       </div>
     </footer>
   );

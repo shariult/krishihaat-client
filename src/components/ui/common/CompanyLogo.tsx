@@ -1,26 +1,30 @@
-import React from "react";
-import Link, { LinkProps } from "next/link";
-import { LogoSvg } from "@/components/ui/common/SVGIcons";
+import Link from "next/link";
+import React, { ComponentPropsWithoutRef } from "react";
+import { LogoSvg } from "./SVGIcons";
 
 type CompanyLogoProps = {
-  children?: React.ReactNode;
+  href?: string;
   className?: string;
-} & LinkProps;
+} & ComponentPropsWithoutRef<"a">;
 
 function CompanyLogo(props: CompanyLogoProps) {
-  const { className, href } = props;
+  const { href = "/", className, ...rest } = props;
+
   return (
     <Link
       href={href}
-      className={`flex items-center gap-2 text-sm md:text-md font-title ${className ? className : ""}`}
+      className={`flex items-center gap-2 text-primary ${className ? className : ""}`}
+      {...rest}
     >
-      <LogoSvg className="w-6 md:w-8 text-primary" />
-      <p className="flex flex-col">
-        <span className="font-extrabold uppercase">NEXT.JS</span>
-        <span className="-mt-1 text-muted uppercase text-xs tracking-[0.2rem] md:tracking-[0.5rem]">
-          DEMO
+      <LogoSvg className="h-9 w-9 shrink-0" />
+      <span className="flex flex-col leading-none">
+        <span className="font-title text-xl font-extrabold tracking-tight">
+          KrishiHaat
         </span>
-      </p>
+        <span className="mt-1 text-xs font-medium text-muted">
+          Farm to home
+        </span>
+      </span>
     </Link>
   );
 }
