@@ -7,17 +7,13 @@ type TBreadCrumbs = {
 };
 
 type TPaginatedData<T> = {
-  data: T;
+  data: T[];
   perPage: number;
   page: number;
   total: number;
   lastPage: number;
-  firstPageURL: string;
-  lastPageURL: string;
   from: number;
   to: number;
-  links: string[];
-  path: string;
 };
 
 type TPagination = {
@@ -124,6 +120,7 @@ type TChartPoint = {
 };
 
 /* ===== Collections ===== */
+
 type TUser = {
   _id: string;
   name: string;
@@ -138,6 +135,24 @@ type TUser = {
   createdAt: string;
 };
 
+type TBatch = {
+  _id: string;
+  title: string;
+  description?: string;
+  image?: string;
+  district: string;
+  harvestDate: string;
+  totalKg: number;
+  availableKg: number;
+  pricePerKg: number;
+  minOrderKg: number;
+  deliveryCharge: number;
+  status: TBatchStatus;
+  cropId: string;
+  operatorId: string;
+  createdAt: string;
+};
+
 type TCrop = {
   _id: string;
   name: string;
@@ -149,39 +164,8 @@ type TCrop = {
   createdAt: string;
 };
 
-type TBatch = {
-  _id: string;
-  cropId: string;
-  cropName: string;
-  category: TCropCategoryName;
-  title: string;
-  description: string;
-  image: string;
-  district: string;
-  harvestDate: string;
-  totalKg: number;
-  availableKg: number;
-  pricePerKg: number;
-  minOrderKg: number;
-  deliveryCharge: number;
-  status: TBatchStatus;
-  operatorName: string;
-  operatorEmail: string;
-  farmName: string;
-  createdAt: string;
-};
-
 type TOrder = {
   _id: string;
-  batchId: string;
-  batchTitle: string;
-  cropName: string;
-  image: string;
-  harvestDate: string;
-  operatorEmail: string;
-  farmName: string;
-  buyerName: string;
-  buyerEmail: string;
   buyerPhone: string;
   deliveryAddress: string;
   deliveryDistrict: string;
@@ -191,7 +175,9 @@ type TOrder = {
   totalAmount: number;
   status: TOrderStatus;
   paymentStatus: TOrderPaymentStatus;
-  tranId: string;
+  batchId: string;
+  buyerId: string;
+  operatorId: string;
   createdAt: string;
 };
 
@@ -199,15 +185,15 @@ type TPayment = {
   _id: string;
   orderId: string;
   batchId: string;
-  tranId: string;
-  valId?: string;
-  amount: number;
+  buyerId: string;
+  operatorId: string;
+  stripeSessionId: string;
+  paymentIntentId?: string; // set once the payment is paid
+  amount: number; // whole taka
   currency: "BDT";
   status: TTransactionStatus;
-  cardType: string;
-  buyerEmail: string;
-  operatorEmail: string;
-  cropName: string;
+  method?: string; // for example "card"
+  cardBrand?: string; // for example "visa"
   createdAt: string;
 };
 
