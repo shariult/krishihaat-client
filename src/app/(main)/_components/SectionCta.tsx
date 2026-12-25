@@ -24,15 +24,17 @@ function SectionCta(props: SectionCtaProps) {
     >
       <div className="grid items-center gap-8 rounded-box bg-primary p-8 text-primary-content md:grid-cols-2 md:p-14">
         <div>
-          <h2 className="heading-2 mb-4">Growing something worth pre-selling?</h2>
+          <h2 className="heading-2 mb-4">
+            Growing something worth pre-selling?
+          </h2>
           <p className="mb-8 max-w-[48ch] opacity-90">
-            Register your farm or group as an operator. Once an admin verifies
-            you, you can post a harvest batch and see the demand before you
-            pick a single fruit.
+            Signup your farm or group as an operator. Once an admin verifies
+            you, you can post a harvest batch and see the demand before you pick
+            a single fruit.
           </p>
           <div className="btn-box">
             <Link
-              href="/register"
+              href="/signup"
               className="btn border-0 bg-base-50 text-primary hover:bg-base-200"
             >
               Sell Your Harvest

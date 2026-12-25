@@ -27,7 +27,8 @@ function Navbar() {
   const pathname = usePathname();
 
   function linkClass(href: string) {
-    const isActive = href === "/" ? pathname === "/" : pathname.startsWith(href);
+    const isActive =
+      href === "/" ? pathname === "/" : pathname.startsWith(href);
     return isActive
       ? "bg-primary/10 font-semibold text-primary"
       : "text-base-content";
@@ -129,14 +130,14 @@ function Navbar() {
             </div>
           ) : (
             <div className="flex gap-2">
-              <Link href="/login" className="btn btn-ghost btn-sm md:btn-md">
-                Login
+              <Link href="/signin" className="btn btn-ghost btn-sm md:btn-md">
+                Signin
               </Link>
               <Link
-                href="/register"
+                href="/signup"
                 className="btn btn-sm border-0 bg-primary text-primary-content hover:bg-primary-hover md:btn-md"
               >
-                Register
+                Signup
               </Link>
             </div>
           )}

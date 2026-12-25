@@ -1,9 +1,6 @@
 import React from "react";
 import Link from "next/link";
-import {
-  PiBasketBold,
-  PiPlantBold,
-} from "react-icons/pi";
+import { PiBasketBold, PiPlantBold } from "react-icons/pi";
 import PageHeader from "@/components/ui/common/PageHeader";
 import Container from "@/components/ui/common/Container";
 import SectionTitle from "@/components/ui/common/SectionTitle";
@@ -31,7 +28,7 @@ const audiences = [
       "Know the demand and get paid before you pick",
       "Update the batch from open to dispatched to delivered",
     ],
-    href: "/register",
+    href: "/signup",
     cta: "Sell Your Harvest",
   },
 ];
@@ -51,15 +48,15 @@ function AboutPage() {
           <h2 className="heading-2 mb-4">Why we built it</h2>
           <p className="mb-4 text-muted">
             In Bangladesh, mangoes, lychee, aromatic rice, honey and river fish
-            pass through three or four middlemen before they reach a city
-            buyer. Farmers receive a low price, and buyers pay more for
-            produce they cannot trace.
+            pass through three or four middlemen before they reach a city buyer.
+            Farmers receive a low price, and buyers pay more for produce they
+            cannot trace.
           </p>
           <p className="text-muted">
-            KrishiHaat lets a verified farmer group offer an upcoming harvest
-            as a batch. Buyers pre-order the kilograms they want. The farmer
-            knows the demand and is paid before harvest, and the buyer gets
-            fresh produce at a fair price, straight from the source.
+            KrishiHaat lets a verified farmer group offer an upcoming harvest as
+            a batch. Buyers pre-order the kilograms they want. The farmer knows
+            the demand and is paid before harvest, and the buyer gets fresh
+            produce at a fair price, straight from the source.
           </p>
         </div>
 

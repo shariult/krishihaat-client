@@ -47,7 +47,7 @@ function Hero(props: HeroProps) {
             >
               Browse Harvests
             </Link>
-            <Link href="/register" className="btn btn-outline btn-lg">
+            <Link href="/signup" className="btn btn-outline btn-lg">
               Sell Your Harvest
             </Link>
           </div>
@@ -85,7 +85,9 @@ function Hero(props: HeroProps) {
             transition={{ duration: 0.5, delay: 0.6 }}
             className="mx-4 -mt-16 rounded-box border border-base-300 bg-base-50 p-5 shadow-lg sm:absolute sm:bottom-5 sm:left-5 sm:mx-0 sm:mt-0 sm:w-72"
           >
-            <p className="text-sm font-medium text-primary">Open for pre-order</p>
+            <p className="text-sm font-medium text-primary">
+              Open for pre-order
+            </p>
             <p className="heading-3 mb-3 line-clamp-2">{featured.title}</p>
             <progress
               className="progress progress-primary mb-2 w-full"
