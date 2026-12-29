@@ -1,9 +1,9 @@
 import React from "react";
 import Link from "next/link";
 import CompanyLogo from "@/components/ui/common/CompanyLogo";
-import { GoogleSvg } from "@/components/ui/common/SVGIcons";
 import AuthAside from "../_components/AuthAside";
 import UserForm from "@/components/ui/user/UserForm";
+import SocialSignIn from "@/components/ui/user/SocialSignIn";
 
 function SignupPage() {
   return (
@@ -35,10 +35,7 @@ function SignupPage() {
           </p>
 
           <div className="mt-8">
-            <button type="button" className="btn btn-outline w-full">
-              <GoogleSvg className="h-5 w-5" />
-              Sign up with Google
-            </button>
+            <SocialSignIn className="w-full" />
             <div className="divider my-6 text-xs text-muted">
               or use your email
             </div>

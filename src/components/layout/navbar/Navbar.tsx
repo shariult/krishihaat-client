@@ -3,7 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   PiChartBarBold,
   PiListBold,
@@ -14,16 +14,12 @@ import CompanyLogo from "@/components/ui/common/CompanyLogo";
 import ThemeToggle from "@/components/ui/common/ThemeToggle";
 import StatusBadge from "@/components/ui/common/StatusBadge";
 import { navLinks } from "@/data/appData";
-import { mockUser } from "@/data/mockData";
-import { TUser } from "@/types";
-
-/*
- * Static preview: change this to mockOperator / mockAdmin to see other roles,
- * or to null to see the logged-out buttons. It will come from the session later.
- */
-const user: TUser | null = mockUser;
+import authClient from "@/lib/authClient";
+import Loading from "@/components/ui/common/Loading";
+import UserDemoImg from "@/components/ui/user/UserDemoImg";
 
 function Navbar() {
+  const router = useRouter();
   const pathname = usePathname();
 
   function linkClass(href: string) {
@@ -32,6 +28,14 @@ function Navbar() {
     return isActive
       ? "bg-primary/10 font-semibold text-primary"
       : "text-base-content";
+  }
+
+  const { data: authData, isPending } = authClient.useSession();
+
+  async function signOutHandler() {
+    await authClient.signOut();
+    router.push("/");
+    router.refresh();
   }
 
   return (
@@ -77,10 +81,16 @@ function Navbar() {
           </ul>
         </div>
 
+        {isPending && !authData && (
+          <div className="navbar-end">
+            <Loading className="flex gap-2 items-center" />
+          </div>
+        )}
+
         <div className="navbar-end">
           <ThemeToggle />
 
-          {user ? (
+          {!isPending && authData?.user ? (
             <div className="dropdown dropdown-end">
               <div
                 tabIndex={0}
@@ -89,12 +99,17 @@ function Navbar() {
                 className="btn btn-ghost btn-circle avatar"
               >
                 <div className="w-10 rounded-full ring-2 ring-primary/30">
-                  <Image
-                    src={user.image}
-                    alt={user.name}
-                    width={40}
-                    height={40}
-                  />
+                  {authData.user.image && (
+                    <Image
+                      src={authData.user.image}
+                      alt={authData.user.name}
+                      width={40}
+                      height={40}
+                    />
+                  )}
+                  {!authData.user.image && (
+                    <UserDemoImg name={authData.user.name} />
+                  )}
                 </div>
               </div>
               <ul
@@ -103,13 +118,17 @@ function Navbar() {
               >
                 <li className="pointer-events-none mb-1 border-b border-base-300 pb-3">
                   <div className="flex flex-col items-start gap-1">
-                    <span className="text-base font-semibold">{user.name}</span>
-                    <span className="text-xs text-muted">{user.email}</span>
-                    <StatusBadge type="role" status={user.role} />
+                    <span className="text-base font-semibold">
+                      {authData?.user.name}
+                    </span>
+                    <span className="text-xs text-muted">
+                      {authData?.user.email}
+                    </span>
+                    <StatusBadge type="role" status={authData?.user.role} />
                   </div>
                 </li>
                 <li>
-                  <Link href={`/dashboard/${user.role}`}>
+                  <Link href={`/dashboard/${authData?.user.role}`}>
                     <PiChartBarBold className="text-lg" />
                     Dashboard
                   </Link>
@@ -121,9 +140,9 @@ function Navbar() {
                   </Link>
                 </li>
                 <li>
-                  <button type="button">
+                  <button type="button" onClick={signOutHandler}>
                     <PiSignOutBold className="text-lg" />
-                    Logout
+                    Sign Out
                   </button>
                 </li>
               </ul>
