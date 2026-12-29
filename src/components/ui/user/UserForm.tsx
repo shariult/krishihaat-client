@@ -1,53 +1,67 @@
 "use client";
 
-import React from "react";
+import React, { ComponentPropsWithoutRef, ReactNode } from "react";
 import FormGroup from "../form/FormGroup";
 import { accountTypeOptions, districts } from "@/data/appData";
 
-function UserForm() {
+type UserFormProps = {
+  authType: "signin" | "signup";
+  className?: string;
+  children?: ReactNode;
+} & ComponentPropsWithoutRef<"form">;
+
+function UserForm(props: UserFormProps) {
+  const { authType, className, ...rest } = props;
   return (
-    <form className="group/form grid gap-4 sm:grid-cols-2">
-      <fieldset className="sm:col-span-2">
-        <legend className="label mb-2">Account type</legend>
-        <div className="grid gap-3 sm:grid-cols-2">
-          {accountTypeOptions.map((item, index) => (
-            <label
-              key={item.value}
-              className="flex cursor-pointer items-center gap-3 rounded-box border border-base-300 bg-base-50 p-4 has-checked:border-primary has-checked:bg-primary/5"
-            >
+    <form
+      className={`group/form grid gap-4 sm:grid-cols-2 ${className ? className : ""}`}
+      {...rest}
+    >
+      {authType === "signup" && (
+        <>
+          <fieldset className="sm:col-span-2">
+            <legend className="label mb-2">Account type</legend>
+            <div className="grid gap-3 sm:grid-cols-2">
+              {accountTypeOptions.map((item, index) => (
+                <label
+                  key={item.value}
+                  className="flex cursor-pointer items-center gap-3 rounded-box border border-base-300 bg-base-50 p-4 has-checked:border-primary has-checked:bg-primary/5"
+                >
+                  <input
+                    type="radio"
+                    name="role"
+                    value={item.value}
+                    className="radio radio-primary radio-sm"
+                    defaultChecked={index === 0}
+                  />
+                  <span className="font-medium">{item.label}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+
+          <FormGroup labelText="Full name" className="sm:col-span-2">
+            <input
+              type="text"
+              name="name"
+              className="input w-full"
+              placeholder="Your full name"
+              autoComplete="name"
+            />
+          </FormGroup>
+
+          <div className="hidden group-has-[input[value=operator]:checked]/form:block sm:col-span-2">
+            <FormGroup labelText="Farm / group name">
               <input
-                type="radio"
-                name="role"
-                value={item.value}
-                className="radio radio-primary radio-sm"
-                defaultChecked={index === 0}
+                type="text"
+                name="farmName"
+                className="input w-full"
+                placeholder="e.g. Barind Mango Growers"
               />
-              <span className="font-medium">{item.label}</span>
-            </label>
-          ))}
-        </div>
-      </fieldset>
-
-      <FormGroup labelText="Full name" className="sm:col-span-2">
-        <input
-          type="text"
-          name="name"
-          className="input w-full"
-          placeholder="Your full name"
-          autoComplete="name"
-        />
-      </FormGroup>
-
-      <div className="hidden group-has-[input[value=operator]:checked]/form:block sm:col-span-2">
-        <FormGroup labelText="Farm / group name">
-          <input
-            type="text"
-            name="farmName"
-            className="input w-full"
-            placeholder="e.g. Barind Mango Growers"
-          />
-        </FormGroup>
-      </div>
+            </FormGroup>
+          </div>
+        </>
+      )}
 
       <FormGroup labelText="Email" className="sm:col-span-2">
         <input
@@ -72,34 +86,38 @@ function UserForm() {
         </p>
       </FormGroup>
 
-      <FormGroup labelText="Phone">
-        <input
-          type="tel"
-          name="phone"
-          className="input w-full"
-          placeholder="01XXXXXXXXX"
-          autoComplete="tel"
-        />
-      </FormGroup>
+      {authType === "signup" && (
+        <>
+          <FormGroup labelText="Phone">
+            <input
+              type="tel"
+              name="phone"
+              className="input w-full"
+              placeholder="01XXXXXXXXX"
+              autoComplete="tel"
+            />
+          </FormGroup>
 
-      <FormGroup labelText="District">
-        <select name="district" className="select w-full" defaultValue="">
-          <option value="" disabled>
-            Select your district
-          </option>
-          {districts.map((item) => (
-            <option key={item} value={item}>
-              {item}
-            </option>
-          ))}
-        </select>
-      </FormGroup>
+          <FormGroup labelText="District">
+            <select name="district" className="select w-full" defaultValue="">
+              <option value="" disabled>
+                Select your district
+              </option>
+              {districts.map((item) => (
+                <option key={item} value={item}>
+                  {item}
+                </option>
+              ))}
+            </select>
+          </FormGroup>
+        </>
+      )}
 
       <button
         type="submit"
         className="btn border-0 bg-primary text-primary-content hover:bg-primary-hover sm:col-span-2"
       >
-        Create account
+        {authType === "signup" ? "Create account" : "Sign In"}
       </button>
     </form>
   );

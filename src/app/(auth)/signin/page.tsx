@@ -5,6 +5,7 @@ import { GoogleSvg } from "@/components/ui/common/SVGIcons";
 import FormEl from "@/components/ui/form/FormEl";
 import FormGroup from "@/components/ui/form/FormGroup";
 import AuthAside from "../_components/AuthAside";
+import UserForm from "@/components/ui/user/UserForm";
 
 function SigninPage() {
   return (
@@ -45,34 +46,7 @@ function SigninPage() {
             </div>
           </div>
 
-          <FormEl className="space-y-4">
-            <FormGroup labelText="Email">
-              <input
-                type="email"
-                name="email"
-                className="input w-full"
-                placeholder="you@example.com"
-                autoComplete="email"
-              />
-            </FormGroup>
-
-            <FormGroup labelText="Password">
-              <input
-                type="password"
-                name="password"
-                className="input w-full"
-                placeholder="Your password"
-                autoComplete="current-password"
-              />
-            </FormGroup>
-
-            <button
-              type="submit"
-              className="btn btn-block border-0 bg-primary text-primary-content hover:bg-primary-hover"
-            >
-              Signin
-            </button>
-          </FormEl>
+          <UserForm authType="signin" />
         </div>
       </main>
     </div>
