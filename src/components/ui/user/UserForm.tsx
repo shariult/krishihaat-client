@@ -1,8 +1,17 @@
 "use client";
 
-import React, { ComponentPropsWithoutRef, ReactNode } from "react";
-import FormGroup from "../form/FormGroup";
+import React, {
+  ComponentPropsWithoutRef,
+  ReactNode,
+  useEffect,
+  useState,
+} from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import toast from "react-hot-toast";
+import FormGroup from "@/components/ui/form/FormGroup";
 import { accountTypeOptions, districts } from "@/data/appData";
+import { isValidEmail, isValidPassword, isValidStr } from "@/lib/utils";
+import authClient from "@/lib/authClient";
 
 type UserFormProps = {
   authType: "signin" | "signup";
@@ -10,19 +19,153 @@ type UserFormProps = {
   children?: ReactNode;
 } & ComponentPropsWithoutRef<"form">;
 
-function UserForm(props: UserFormProps) {
-  const { authType, className, ...rest } = props;
+type UserFormFieldErrors = {
+  name?: string;
+  email?: string;
+  role?: string;
+  farmName?: string;
+  phone?: string;
+  district?: string;
+  password?: string;
+};
+
+const INITIAL_FORM_VALUES = {
+  name: "",
+  email: "",
+  role: "user",
+  farmName: "",
+  phone: "",
+  district: "",
+  password: "",
+};
+
+function UserForm({ authType, className, children, ...rest }: UserFormProps) {
+  const router = useRouter();
+  const isSignUp = authType === "signup";
+
+  const [formValues, setFormValues] = useState(INITIAL_FORM_VALUES);
+  const [isLoading, setIsLoading] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState<UserFormFieldErrors>({});
+  const isOperator = formValues.role === "operator";
+
+  const qString = useSearchParams();
+  const toastType = qString.get("toast");
+  useEffect(() => {
+    if (toastType === "auth") {
+      toast.error("Please sign in first!");
+      router.replace("/login");
+    }
+  }, [toastType, router]);
+
+  function handleInputChange(
+    e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>,
+  ) {
+    const { name, value } = e.target;
+    setFormValues((prev) => ({ ...prev, [name]: value }));
+  }
+
+  async function handleSignIn() {
+    setFieldErrors({});
+    setIsLoading(true);
+
+    const { error } = await authClient.signIn.email({
+      email: formValues.email.trim(),
+      password: formValues.password,
+    });
+    setIsLoading(false);
+
+    if (error) {
+      toast.error(error.message ?? "Something went wrong!");
+      return;
+    }
+
+    toast.success("Sign in successful!");
+    router.push("/");
+    router.refresh();
+  }
+
+  async function handleSignUp() {
+    setIsLoading(true);
+    const payload = {
+      name: formValues.name.trim(),
+      email: formValues.email.trim(),
+      role: formValues.role as "user" | "operator",
+      farmName: formValues.farmName.trim(),
+      phone: formValues.phone.trim(),
+      district: formValues.district,
+      password: formValues.password,
+    };
+
+    const validationErrors: UserFormFieldErrors = {
+      name: isValidStr(payload.name, 1) ? undefined : "Enter a valid name",
+      email: isValidEmail(payload.email) ? undefined : "Email is invalid",
+      role: ["user", "operator"].includes(payload.role)
+        ? undefined
+        : "Enter a valid role",
+      farmName:
+        payload.role !== "operator" || isValidStr(payload.farmName, 1)
+          ? undefined
+          : "Enter your farm or group name",
+      phone: isValidStr(payload.phone, 1)
+        ? undefined
+        : "Enter a valid phone number",
+      district: isValidStr(payload.district, 1)
+        ? undefined
+        : "Select your district",
+      password: isValidPassword(payload.password)
+        ? undefined
+        : "Password is invalid",
+    };
+
+    const hasValidationErrors = Object.values(validationErrors).some(Boolean);
+    setFieldErrors(validationErrors);
+    if (hasValidationErrors) {
+      setIsLoading(false);
+      return;
+    }
+
+    const { error } = await authClient.signUp.email({
+      name: payload.name,
+      email: payload.email,
+      password: payload.password,
+      role: payload.role,
+      farmName: payload.role === "operator" ? payload.farmName : undefined,
+      phone: payload.phone,
+      district: payload.district,
+    });
+    setIsLoading(false);
+
+    if (error) {
+      toast.error(error.message ?? "Something went wrong!");
+      return;
+    }
+
+    toast.success("Account created!");
+    router.push("/");
+    router.refresh();
+  }
+
+  async function handleSubmit(e: React.SubmitEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (isSignUp) {
+      await handleSignUp();
+    } else {
+      await handleSignIn();
+    }
+  }
+
   return (
     <form
-      className={`group/form grid gap-4 sm:grid-cols-2 ${className ? className : ""}`}
+      className={`grid gap-4 sm:grid-cols-2 ${className ?? ""}`}
       {...rest}
+      onSubmit={handleSubmit}
     >
-      {authType === "signup" && (
+      {isSignUp && (
         <>
           <fieldset className="sm:col-span-2">
             <legend className="label mb-2">Account type</legend>
             <div className="grid gap-3 sm:grid-cols-2">
-              {accountTypeOptions.map((item, index) => (
+              {accountTypeOptions.map((item) => (
                 <label
                   key={item.value}
                   className="flex cursor-pointer items-center gap-3 rounded-box border border-base-300 bg-base-50 p-4 has-checked:border-primary has-checked:bg-primary/5"
@@ -32,7 +175,9 @@ function UserForm(props: UserFormProps) {
                     name="role"
                     value={item.value}
                     className="radio radio-primary radio-sm"
-                    defaultChecked={index === 0}
+                    checked={formValues.role === item.value}
+                    onChange={handleInputChange}
+                    disabled={isLoading}
                   />
                   <span className="font-medium">{item.label}</span>
                 </label>
@@ -40,66 +185,105 @@ function UserForm(props: UserFormProps) {
             </div>
           </fieldset>
 
-          <FormGroup labelText="Full name" className="sm:col-span-2">
+          <FormGroup
+            labelText="Full name"
+            errorText={fieldErrors.name}
+            className="sm:col-span-2"
+          >
             <input
               type="text"
               name="name"
               className="input w-full"
               placeholder="Your full name"
               autoComplete="name"
+              value={formValues.name}
+              onChange={handleInputChange}
+              disabled={isLoading}
             />
           </FormGroup>
 
-          <div className="hidden group-has-[input[value=operator]:checked]/form:block sm:col-span-2">
-            <FormGroup labelText="Farm / group name">
+          {isOperator && (
+            <FormGroup
+              labelText="Farm / group name"
+              errorText={fieldErrors.farmName}
+              className="sm:col-span-2"
+            >
               <input
                 type="text"
                 name="farmName"
                 className="input w-full"
                 placeholder="e.g. Barind Mango Growers"
+                value={formValues.farmName}
+                onChange={handleInputChange}
+                disabled={isLoading}
               />
             </FormGroup>
-          </div>
+          )}
         </>
       )}
 
-      <FormGroup labelText="Email" className="sm:col-span-2">
+      <FormGroup
+        labelText="Email"
+        errorText={fieldErrors.email}
+        className="sm:col-span-2"
+      >
         <input
           type="email"
           name="email"
           className="input w-full"
           placeholder="you@example.com"
           autoComplete="email"
+          value={formValues.email}
+          onChange={handleInputChange}
+          disabled={isLoading}
         />
       </FormGroup>
 
-      <FormGroup labelText="Password" className="sm:col-span-2">
+      <FormGroup
+        labelText="Password"
+        errorText={fieldErrors.password}
+        className="sm:col-span-2"
+      >
         <input
           type="password"
           name="password"
           className="input w-full"
-          placeholder="Create a password"
-          autoComplete="new-password"
+          placeholder={isSignUp ? "Create a password" : "Your password"}
+          autoComplete={isSignUp ? "new-password" : "current-password"}
+          value={formValues.password}
+          onChange={handleInputChange}
+          disabled={isLoading}
         />
-        <p className="text-sm text-muted">
-          At least 6 characters, with one uppercase and one lowercase letter.
-        </p>
+        {isSignUp && (
+          <p className="text-sm text-muted">
+            At least 6 characters, with one uppercase and one lowercase letter.
+          </p>
+        )}
       </FormGroup>
 
-      {authType === "signup" && (
+      {isSignUp && (
         <>
-          <FormGroup labelText="Phone">
+          <FormGroup labelText="Phone" errorText={fieldErrors.phone}>
             <input
               type="tel"
               name="phone"
               className="input w-full"
               placeholder="01XXXXXXXXX"
               autoComplete="tel"
+              value={formValues.phone}
+              onChange={handleInputChange}
+              disabled={isLoading}
             />
           </FormGroup>
 
-          <FormGroup labelText="District">
-            <select name="district" className="select w-full" defaultValue="">
+          <FormGroup labelText="District" errorText={fieldErrors.district}>
+            <select
+              name="district"
+              className="select w-full"
+              value={formValues.district}
+              onChange={handleInputChange}
+              disabled={isLoading}
+            >
               <option value="" disabled>
                 Select your district
               </option>
@@ -116,9 +300,15 @@ function UserForm(props: UserFormProps) {
       <button
         type="submit"
         className="btn border-0 bg-primary text-primary-content hover:bg-primary-hover sm:col-span-2"
+        disabled={isLoading}
       >
-        {authType === "signup" ? "Create account" : "Sign In"}
+        {isLoading && (
+          <span className="loading loading-spinner loading-xs"></span>
+        )}
+        {isSignUp ? "Create account" : "Sign In"}
       </button>
+
+      {children}
     </form>
   );
 }

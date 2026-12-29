@@ -23,8 +23,9 @@ const auth = betterAuth({
         type: "string",
         input: true,
       },
-      farm: {
+      farmName: {
         type: "string",
+        required: false,
         input: true,
       },
       district: {

@@ -2,8 +2,6 @@ import React from "react";
 import Link from "next/link";
 import CompanyLogo from "@/components/ui/common/CompanyLogo";
 import { GoogleSvg } from "@/components/ui/common/SVGIcons";
-import FormEl from "@/components/ui/form/FormEl";
-import FormGroup from "@/components/ui/form/FormGroup";
 import AuthAside from "../_components/AuthAside";
 import UserForm from "@/components/ui/user/UserForm";
 
