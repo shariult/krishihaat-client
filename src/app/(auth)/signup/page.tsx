@@ -27,7 +27,7 @@ function SignupPage() {
 
           <h1 className="heading-2">Create your account</h1>
           <p className="mt-2 text-muted">
-            Already signuped?{" "}
+            Already Registered?{" "}
             <Link
               href="/signin"
               className="font-medium text-primary hover:underline"
