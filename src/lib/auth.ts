@@ -83,12 +83,25 @@ const auth = betterAuth({
         },
       },
       update: {
-        // nobody can change their own role after registering
         before: async (user) => {
+          // nobody can change their own role after registering
           if (user.role !== undefined) {
             throw new APIError("FORBIDDEN", {
               message: "Role cannot be changed",
             });
+          }
+
+          // checks for the profile form; fields that were not sent are skipped
+          const isEmpty = (value: unknown) =>
+            value !== undefined && !String(value).trim();
+
+          if (isEmpty(user.name) || isEmpty(user.farmName)) {
+            throw new APIError("BAD_REQUEST", {
+              message: "Name and farm name cannot be empty",
+            });
+          }
+          if (user.district && !districts.includes(String(user.district))) {
+            throw new APIError("BAD_REQUEST", { message: "Invalid district" });
           }
         },
       },
