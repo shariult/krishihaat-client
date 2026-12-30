@@ -106,6 +106,22 @@ type TFaq = {
   answer: string;
 };
 
+/* Orders and payments as the buyer's API returns them */
+type TBuyerOrder = TOrder & {
+  tranId: string;
+  batchTitle: string;
+  image: string;
+  harvestDate: string;
+  cropName: string;
+  farmName: string;
+};
+
+type TBuyerPayment = TPayment & {
+  tranId: string;
+  batchTitle: string;
+  cropName: string;
+};
+
 type TStat = {
   id: number;
   label: string;
@@ -233,4 +249,6 @@ export type {
   TPublicBatch,
   TOrder,
   TPayment,
+  TBuyerOrder,
+  TBuyerPayment,
 };

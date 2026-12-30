@@ -4,7 +4,9 @@ import Image from "next/image";
 import { PiClipboardTextBold } from "react-icons/pi";
 import StatusBadge from "@/components/ui/common/StatusBadge";
 import { orderFilterOptions } from "@/data/appData";
-import { myOrders } from "@/data/mockData";
+import placeholder from "@/assets/img/placeholder.svg";
+import EmptyData from "@/components/ui/common/EmptyData";
+import { listMyOrdersAction } from "@/lib/orderActions";
 import { formatDate, formatPrice } from "@/lib/utils";
 
 type UserOrdersPageProps = {
@@ -14,9 +16,11 @@ type UserOrdersPageProps = {
 /* The status tabs are links, so the filter lives in the URL: ?status=confirmed */
 async function UserOrdersPage(props: UserOrdersPageProps) {
   const { status = "" } = await props.searchParams;
-  const orders = status
-    ? myOrders.filter((order) => order.status === status)
-    : myOrders;
+  const res = await listMyOrdersAction(status);
+  if (!res.isSuccess) {
+    return <EmptyData message={res.error.message} isError hideBtn />;
+  }
+  const orders = res.data;
 
   return (
     <>
@@ -64,7 +68,7 @@ async function UserOrdersPage(props: UserOrdersPageProps) {
                     <td>
                       <div className="flex min-w-60 items-center gap-3">
                         <Image
-                          src={order.image}
+                          src={order.image || placeholder}
                           alt={order.batchTitle}
                           width={48}
                           height={48}
@@ -104,7 +108,7 @@ async function UserOrdersPage(props: UserOrdersPageProps) {
               >
                 <div className="mb-3 flex items-center gap-3">
                   <Image
-                    src={order.image}
+                    src={order.image || placeholder}
                     alt={order.batchTitle}
                     width={56}
                     height={56}

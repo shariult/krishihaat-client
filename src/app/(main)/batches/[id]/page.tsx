@@ -171,12 +171,7 @@ async function BatchDetailsPage(props: BatchDetailsPageProps) {
                   </p>
                 </>
               ) : (
-                <label
-                  htmlFor="order-modal"
-                  className="btn btn-block border-0 bg-primary text-primary-content hover:bg-primary-hover"
-                >
-                  Pre-order Now
-                </label>
+                <BatchOrderModal batch={batch} user={session.user} />
               )}
               <p className="mt-3 text-center text-sm text-muted">
                 Orders close on the harvest date. Payment is taken online.
@@ -200,10 +195,6 @@ async function BatchDetailsPage(props: BatchDetailsPageProps) {
           </aside>
         </div>
       </Container>
-
-      {!closedReason && session?.user.role === "user" && (
-        <BatchOrderModal batch={batch} user={session.user} />
-      )}
     </>
   );
 }

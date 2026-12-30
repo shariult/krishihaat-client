@@ -3,14 +3,59 @@ import Link from "next/link";
 import Image from "next/image";
 import StatCard from "@/components/ui/common/StatCard";
 import StatusBadge from "@/components/ui/common/StatusBadge";
-import { myOrders, userStats } from "@/data/mockData";
+import {
+  PiClipboardTextBold,
+  PiCoinsBold,
+  PiScalesBold,
+  PiTruckBold,
+} from "react-icons/pi";
+import placeholder from "@/assets/img/placeholder.svg";
+import EmptyData from "@/components/ui/common/EmptyData";
+import { getMyStatsAction, listMyOrdersAction } from "@/lib/orderActions";
 import { formatDate, formatPrice } from "@/lib/utils";
+import type { TStat } from "@/types";
 
-const recentOrders = [...myOrders]
-  .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
-  .slice(0, 4);
+async function UserOverviewPage() {
+  const [statsRes, ordersRes] = await Promise.all([
+    getMyStatsAction(),
+    listMyOrdersAction(),
+  ]);
+  if (!statsRes.isSuccess) {
+    return <EmptyData message={statsRes.error.message} isError hideBtn />;
+  }
+  if (!ordersRes.isSuccess) {
+    return <EmptyData message={ordersRes.error.message} isError hideBtn />;
+  }
 
-function UserOverviewPage() {
+  const { totalOrders, activeOrders, totalKg, totalSpent } = statsRes.data;
+  const userStats: TStat[] = [
+    {
+      id: 1,
+      label: "Total Orders",
+      value: String(totalOrders),
+      icon: PiClipboardTextBold,
+    },
+    {
+      id: 2,
+      label: "Active Orders",
+      value: String(activeOrders),
+      icon: PiTruckBold,
+    },
+    {
+      id: 3,
+      label: "Total Kg Purchased",
+      value: `${totalKg.toLocaleString("en-IN")} kg`,
+      icon: PiScalesBold,
+    },
+    {
+      id: 4,
+      label: "Total Spent",
+      value: formatPrice(totalSpent),
+      icon: PiCoinsBold,
+    },
+  ];
+  const recentOrders = ordersRes.data.slice(0, 4);
+
   return (
     <>
       <div className="mb-8">
@@ -32,30 +77,34 @@ function UserOverviewPage() {
           </Link>
         </div>
 
-        <ul className="divide-y divide-base-300">
-          {recentOrders.map((order) => (
-            <li
-              key={order._id}
-              className="flex flex-wrap items-center gap-4 py-4 first:pt-0 last:pb-0"
-            >
-              <Image
-                src={order.image}
-                alt={order.batchTitle}
-                width={56}
-                height={56}
-                className="h-14 w-14 shrink-0 rounded-lg object-cover"
-              />
-              <div className="min-w-0 flex-1">
-                <p className="line-clamp-1 font-semibold">{order.batchTitle}</p>
-                <p className="text-sm text-muted">
-                  {order.quantityKg} kg &middot; {formatPrice(order.totalAmount)}{" "}
-                  &middot; {formatDate(order.createdAt)}
-                </p>
-              </div>
-              <StatusBadge type="order" status={order.status} />
-            </li>
-          ))}
-        </ul>
+        {recentOrders.length > 0 ? (
+          <ul className="divide-y divide-base-300">
+            {recentOrders.map((order) => (
+              <li
+                key={order._id}
+                className="flex flex-wrap items-center gap-4 py-4 first:pt-0 last:pb-0"
+              >
+                <Image
+                  src={order.image || placeholder}
+                  alt={order.batchTitle}
+                  width={56}
+                  height={56}
+                  className="h-14 w-14 shrink-0 rounded-lg object-cover"
+                />
+                <div className="min-w-0 flex-1">
+                  <p className="line-clamp-1 font-semibold">{order.batchTitle}</p>
+                  <p className="text-sm text-muted">
+                    {order.quantityKg} kg &middot; {formatPrice(order.totalAmount)}{" "}
+                    &middot; {formatDate(order.createdAt)}
+                  </p>
+                </div>
+                <StatusBadge type="order" status={order.status} />
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="text-muted">You have not placed any orders yet.</p>
+        )}
 
         <div className="mt-6 rounded-box bg-base-200 p-5 sm:flex sm:items-center sm:justify-between sm:gap-6">
           <p className="mb-3 text-muted sm:mb-0">

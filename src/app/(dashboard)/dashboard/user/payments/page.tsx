@@ -2,17 +2,17 @@ import React from "react";
 import Link from "next/link";
 import { PiCreditCardBold } from "react-icons/pi";
 import StatusBadge from "@/components/ui/common/StatusBadge";
-import { batches, myPayments } from "@/data/mockData";
+import EmptyData from "@/components/ui/common/EmptyData";
+import { listMyPaymentsAction } from "@/lib/orderActions";
 import { formatDate, formatPrice } from "@/lib/utils";
 
-/* Each payment shows the batch title it was made for */
-const rows = myPayments.map((payment) => ({
-  ...payment,
-  batchTitle:
-    batches.find((batch) => batch._id === payment.batchId)?.title ?? "",
-}));
+async function UserPaymentsPage() {
+  const res = await listMyPaymentsAction();
+  if (!res.isSuccess) {
+    return <EmptyData message={res.error.message} isError hideBtn />;
+  }
+  const rows = res.data;
 
-function UserPaymentsPage() {
   return (
     <>
       <div className="mb-8">
@@ -54,7 +54,7 @@ function UserPaymentsPage() {
                     <td className="font-mono text-sm whitespace-nowrap">
                       {payment.tranId}
                     </td>
-                    <td>{payment.cardType}</td>
+                    <td className="capitalize">{payment.cardBrand ?? payment.method}</td>
                     <td>
                       <StatusBadge type="transaction" status={payment.status} />
                     </td>
@@ -92,7 +92,9 @@ function UserPaymentsPage() {
                   </div>
                   <div>
                     <dt className="text-muted">Method</dt>
-                    <dd className="font-medium">{payment.cardType}</dd>
+                    <dd className="font-medium capitalize">
+                      {payment.cardBrand ?? payment.method}
+                    </dd>
                   </div>
                   <div className="col-span-2">
                     <dt className="text-muted">Transaction ID</dt>

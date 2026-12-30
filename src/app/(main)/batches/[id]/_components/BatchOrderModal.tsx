@@ -1,44 +1,127 @@
-import React, { ComponentPropsWithoutRef } from "react";
-import { PiXBold } from "react-icons/pi";
-import FormEl from "@/components/ui/form/FormEl";
+"use client";
+
+import React, { useState } from "react";
+import { useRouter } from "next/navigation";
+import toast from "react-hot-toast";
 import FormGroup from "@/components/ui/form/FormGroup";
+import Modal from "@/components/ui/common/Modal";
 import { districts } from "@/data/appData";
-import { formatPrice } from "@/lib/utils";
 import type { AuthUser } from "@/lib/authClient";
-import { TPublicBatch } from "@/types";
+import { createOrderAction } from "@/lib/orderActions";
+import { formatPrice, isValidStr } from "@/lib/utils";
+import type { TPublicBatch } from "@/types";
 
 type BatchOrderModalProps = {
   batch: TPublicBatch;
   user: AuthUser;
-  className?: string;
-} & ComponentPropsWithoutRef<"div">;
+};
 
-/*
- * Opens with <label htmlFor="order-modal"> and closes with the backdrop or the
- * X button. The checkbox is DaisyUI's no-JavaScript modal toggle.
- * The price summary shows the minimum order as an example for now.
- */
-function BatchOrderModal(props: BatchOrderModalProps) {
-  const { batch, user, className, ...rest } = props;
-  const sampleTotal = batch.minOrderKg * batch.pricePerKg + batch.deliveryCharge;
+type OrderFormErrors = {
+  buyerPhone?: string;
+  deliveryDistrict?: string;
+  deliveryAddress?: string;
+  quantityKg?: string;
+};
+
+/* The Pre-order button and its order form */
+function BatchOrderModal({ batch, user }: BatchOrderModalProps) {
+  const router = useRouter();
+  const [isOpen, setIsOpen] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const [errors, setErrors] = useState<OrderFormErrors>({});
+  const [formValues, setFormValues] = useState({
+    buyerPhone: user.phone ?? "",
+    deliveryDistrict: user.district ?? "",
+    deliveryAddress: user.address ?? "",
+    quantityKg: String(batch.minOrderKg),
+  });
+
+  // live price summary; the server calculates the real total again
+  const quantity = Number(formValues.quantityKg) || 0;
+  const subtotal = quantity * batch.pricePerKg;
+  const total = quantity > 0 ? subtotal + batch.deliveryCharge : 0;
+
+  function handleInputChange(
+    e: React.ChangeEvent<
+      HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
+    >,
+  ) {
+    const { name, value } = e.target;
+    setFormValues((prev) => ({ ...prev, [name]: value }));
+  }
+
+  function getQuantityError() {
+    if (!Number.isInteger(quantity)) return "Enter a whole number";
+    if (quantity < batch.minOrderKg) {
+      return `Minimum order is ${batch.minOrderKg} kg`;
+    }
+    if (quantity > batch.availableKg) {
+      return `Only ${batch.availableKg} kg is available`;
+    }
+  }
+
+  async function handleSubmit(e: React.SubmitEvent<HTMLFormElement>) {
+    e.preventDefault();
+
+    const buyerPhone = formValues.buyerPhone.trim();
+    const deliveryAddress = formValues.deliveryAddress.trim();
+
+    const validationErrors: OrderFormErrors = {
+      buyerPhone: isValidStr(buyerPhone, 11)
+        ? undefined
+        : "Enter a valid phone number, e.g. 01XXXXXXXXX",
+      deliveryDistrict: formValues.deliveryDistrict
+        ? undefined
+        : "Select a district",
+      deliveryAddress: deliveryAddress
+        ? undefined
+        : "Enter the delivery address",
+      quantityKg: getQuantityError(),
+    };
+    setErrors(validationErrors);
+    if (Object.values(validationErrors).some(Boolean)) return;
+
+    setIsLoading(true);
+    const res = await createOrderAction({
+      batchId: batch._id,
+      buyerPhone,
+      deliveryAddress,
+      deliveryDistrict: formValues.deliveryDistrict,
+      quantityKg: quantity,
+    });
+    setIsLoading(false);
+
+    if (!res.isSuccess) {
+      toast.error(res.error.message);
+      router.refresh(); // the batch may have changed
+      return;
+    }
+
+    toast.success("Order placed! Payment is pending.");
+    setIsOpen(false);
+    router.push("/dashboard/user/orders");
+  }
 
   return (
-    <div className={className} {...rest}>
-      <input type="checkbox" id="order-modal" className="modal-toggle" />
-      <div className="modal modal-bottom sm:modal-middle" role="dialog">
-        <div className="modal-box max-w-xl">
-          <label
-            htmlFor="order-modal"
-            aria-label="Close"
-            className="btn btn-ghost btn-sm btn-circle absolute top-3 right-3"
-          >
-            <PiXBold className="text-lg" />
-          </label>
+    <>
+      <button
+        type="button"
+        className="btn btn-block border-0 bg-primary text-primary-content hover:bg-primary-hover"
+        onClick={() => setIsOpen(true)}
+      >
+        Pre-order Now
+      </button>
 
+      {isOpen && (
+        <Modal onClose={() => !isLoading && setIsOpen(false)}>
           <h2 className="heading-3 mb-1">Pre-order this batch</h2>
           <p className="mb-6 text-sm text-muted">{batch.title}</p>
 
-          <FormEl className="grid gap-4 sm:grid-cols-2">
+          <form
+            className="grid gap-4 text-left sm:grid-cols-2"
+            onSubmit={handleSubmit}
+            noValidate
+          >
             <FormGroup labelText="Name">
               <input
                 type="text"
@@ -56,21 +139,31 @@ function BatchOrderModal(props: BatchOrderModalProps) {
               />
             </FormGroup>
 
-            <FormGroup labelText="Phone">
+            <FormGroup labelText="Phone" errorText={errors.buyerPhone}>
               <input
                 type="tel"
                 name="buyerPhone"
                 className="input w-full"
                 placeholder="01XXXXXXXXX"
-                defaultValue={user.phone ?? ""}
+                value={formValues.buyerPhone}
+                onChange={handleInputChange}
+                disabled={isLoading}
               />
             </FormGroup>
-            <FormGroup labelText="Delivery district">
+            <FormGroup
+              labelText="Delivery district"
+              errorText={errors.deliveryDistrict}
+            >
               <select
                 name="deliveryDistrict"
                 className="select w-full"
-                defaultValue={user.district ?? ""}
+                value={formValues.deliveryDistrict}
+                onChange={handleInputChange}
+                disabled={isLoading}
               >
+                <option value="" disabled>
+                  Select your district
+                </option>
                 {districts.map((item) => (
                   <option key={item} value={item}>
                     {item}
@@ -79,18 +172,25 @@ function BatchOrderModal(props: BatchOrderModalProps) {
               </select>
             </FormGroup>
 
-            <FormGroup labelText="Delivery address" className="sm:col-span-2">
+            <FormGroup
+              labelText="Delivery address"
+              errorText={errors.deliveryAddress}
+              className="sm:col-span-2"
+            >
               <textarea
                 name="deliveryAddress"
                 className="textarea w-full"
                 rows={2}
                 placeholder="House, road, area"
-                defaultValue={user.address ?? ""}
+                value={formValues.deliveryAddress}
+                onChange={handleInputChange}
+                disabled={isLoading}
               ></textarea>
             </FormGroup>
 
             <FormGroup
               labelText={`Quantity (kg), minimum ${batch.minOrderKg} kg`}
+              errorText={errors.quantityKg}
               className="sm:col-span-2"
             >
               <input
@@ -100,7 +200,9 @@ function BatchOrderModal(props: BatchOrderModalProps) {
                 min={batch.minOrderKg}
                 max={batch.availableKg}
                 step={1}
-                defaultValue={batch.minOrderKg}
+                value={formValues.quantityKg}
+                onChange={handleInputChange}
+                disabled={isLoading}
               />
             </FormGroup>
 
@@ -109,9 +211,9 @@ function BatchOrderModal(props: BatchOrderModalProps) {
               <dl className="space-y-1 text-sm">
                 <div className="flex justify-between">
                   <dt className="text-muted">
-                    {batch.minOrderKg} kg &times; {formatPrice(batch.pricePerKg)}
+                    {quantity} kg &times; {formatPrice(batch.pricePerKg)}
                   </dt>
-                  <dd>{formatPrice(batch.minOrderKg * batch.pricePerKg)}</dd>
+                  <dd>{formatPrice(subtotal)}</dd>
                 </div>
                 <div className="flex justify-between">
                   <dt className="text-muted">Delivery charge</dt>
@@ -119,29 +221,35 @@ function BatchOrderModal(props: BatchOrderModalProps) {
                 </div>
                 <div className="flex justify-between border-t border-base-300 pt-2 text-base font-semibold">
                   <dt>Total</dt>
-                  <dd>{formatPrice(sampleTotal)}</dd>
+                  <dd>{formatPrice(total)}</dd>
                 </div>
               </dl>
             </div>
 
             <div className="flex flex-wrap justify-end gap-3 sm:col-span-2">
-              <label htmlFor="order-modal" className="btn btn-ghost">
+              <button
+                type="button"
+                className="btn btn-ghost"
+                onClick={() => setIsOpen(false)}
+                disabled={isLoading}
+              >
                 Cancel
-              </label>
+              </button>
               <button
                 type="submit"
                 className="btn border-0 bg-primary text-primary-content hover:bg-primary-hover"
+                disabled={isLoading}
               >
-                Pay with SSLCommerz
+                {isLoading && (
+                  <span className="loading loading-spinner loading-xs"></span>
+                )}
+                Place pre-order
               </button>
             </div>
-          </FormEl>
-        </div>
-        <label className="modal-backdrop" htmlFor="order-modal">
-          Close
-        </label>
-      </div>
-    </div>
+          </form>
+        </Modal>
+      )}
+    </>
   );
 }
 
