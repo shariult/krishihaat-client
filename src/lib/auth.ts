@@ -12,6 +12,11 @@ const db = client.db();
 const auth = betterAuth({
   database: mongodbAdapter(db),
   trustedOrigins: process.env.WEB_ORIGINS?.split(",") ?? [],
+  // the seed script signs up 8 accounts in a row, which the default limit
+  // (3 signups in 10 seconds, on production only) would block
+  rateLimit: {
+    customRules: { "/sign-up/email": false },
+  },
   emailAndPassword: {
     enabled: true,
     minPasswordLength: 6,
