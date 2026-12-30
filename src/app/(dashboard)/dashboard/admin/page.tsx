@@ -14,6 +14,7 @@ import { getAdminStatsAction } from "@/lib/adminActions";
 import { formatDate, formatPrice } from "@/lib/utils";
 import type { TStat } from "@/types";
 import RevenueChart from "./_components/RevenueChart";
+import SeedButton from "./_components/SeedButton";
 
 async function AdminOverviewPage() {
   const res = await getAdminStatsAction();
@@ -53,9 +54,14 @@ async function AdminOverviewPage() {
 
   return (
     <>
-      <div className="mb-8">
-        <h1 className="heading-2">Platform overview</h1>
-        <p className="text-muted">Users, batches and revenue across KrishiHaat.</p>
+      <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 className="heading-2">Platform overview</h1>
+          <p className="text-muted">
+            Users, batches and revenue across KrishiHaat.
+          </p>
+        </div>
+        <SeedButton />
       </div>
 
       <div className="mb-10 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">

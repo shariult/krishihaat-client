@@ -84,6 +84,14 @@ async function deleteCropAction(id: string) {
   return sendRequest<TCrop>(`/api/crops/${id}`, authOptions(token, "DELETE"));
 }
 
+async function seedDataAction() {
+  const token = await getTokenFromClient();
+  return sendRequest<{ message: string }>(
+    "/api/admin/seed",
+    authOptions(token, "POST"),
+  );
+}
+
 async function verifyUserAction(id: string, isVerified: boolean) {
   const token = await getTokenFromClient();
   return sendRequest(
@@ -102,4 +110,5 @@ export {
   updateCropAction,
   deleteCropAction,
   verifyUserAction,
+  seedDataAction,
 };
