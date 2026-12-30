@@ -8,6 +8,7 @@ import placeholder from "@/assets/img/placeholder.svg";
 import EmptyData from "@/components/ui/common/EmptyData";
 import { listMyOrdersAction } from "@/lib/orderActions";
 import { formatDate, formatPrice } from "@/lib/utils";
+import PayButton from "./_components/PayButton";
 
 type UserOrdersPageProps = {
   searchParams: Promise<{ status?: string }>;
@@ -60,6 +61,7 @@ async function UserOrdersPage(props: UserOrdersPageProps) {
                   <th>Harvest date</th>
                   <th>Order</th>
                   <th>Payment</th>
+                  <th>Action</th>
                 </tr>
               </thead>
               <tbody>
@@ -92,6 +94,14 @@ async function UserOrdersPage(props: UserOrdersPageProps) {
                     </td>
                     <td>
                       <StatusBadge type="payment" status={order.paymentStatus} />
+                    </td>
+                    <td>
+                      {order.status === "pending" &&
+                      order.paymentStatus === "unpaid" ? (
+                        <PayButton orderId={order._id} />
+                      ) : (
+                        "—"
+                      )}
                     </td>
                   </tr>
                 ))}
@@ -143,6 +153,12 @@ async function UserOrdersPage(props: UserOrdersPageProps) {
                   <StatusBadge type="order" status={order.status} />
                   <StatusBadge type="payment" status={order.paymentStatus} />
                 </div>
+                {order.status === "pending" &&
+                  order.paymentStatus === "unpaid" && (
+                    <div className="mt-3">
+                      <PayButton orderId={order._id} />
+                    </div>
+                  )}
               </li>
             ))}
           </ul>
