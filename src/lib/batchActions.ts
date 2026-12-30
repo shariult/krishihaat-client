@@ -1,4 +1,4 @@
-import type { TBatch, TCrop, TPublicBatch } from "@/types";
+import type { TBatch, TCrop, TOrder, TPublicBatch } from "@/types";
 import { getTokenFromServer } from "./authActions";
 import { getTokenFromClient } from "./authActionsClient";
 import authOptions from "./authOptions";
@@ -56,6 +56,32 @@ async function listOperatorBatchesAction() {
   );
 }
 
+export type TOperatorStats = {
+  totalBatches: number;
+  openBatches: number;
+  totalKgSold: number;
+  totalRevenue: number;
+};
+
+export type TBatchOrders = {
+  batch: TBatch;
+  revenue: number;
+  orders: (TOrder & { buyerName: string })[];
+};
+
+async function getOperatorStatsAction() {
+  const token = await getTokenFromServer();
+  return sendRequest<TOperatorStats>("/api/operator/stats", authOptions(token));
+}
+
+async function getBatchOrdersAction(id: string) {
+  const token = await getTokenFromServer();
+  return sendRequest<TBatchOrders>(
+    `/api/batches/${encodeURIComponent(id)}/orders`,
+    authOptions(token),
+  );
+}
+
 /* ===== used by client components ===== */
 async function createBatchAction(data: TBatchInput & { cropId: string }) {
   const token = await getTokenFromClient();
@@ -87,6 +113,8 @@ async function updateBatchStatusAction(id: string, status: TBatch["status"]) {
 }
 
 export {
+  getOperatorStatsAction,
+  getBatchOrdersAction,
   listBatchesAction,
   getBatchAction,
   listCropsAction,

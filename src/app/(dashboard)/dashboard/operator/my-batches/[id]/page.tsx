@@ -11,8 +11,9 @@ import {
 } from "react-icons/pi";
 import StatCard from "@/components/ui/common/StatCard";
 import StatusBadge from "@/components/ui/common/StatusBadge";
-import { orders } from "@/data/mockData";
-import { formatDate, formatPrice, getBatchById } from "@/lib/utils";
+import EmptyData from "@/components/ui/common/EmptyData";
+import { getBatchOrdersAction } from "@/lib/batchActions";
+import { formatDate, formatPrice } from "@/lib/utils";
 import { TStat } from "@/types";
 
 type BatchOrdersPageProps = {
@@ -21,16 +22,14 @@ type BatchOrdersPageProps = {
 
 async function BatchOrdersPage(props: BatchOrdersPageProps) {
   const { id } = await props.params;
-  const batch = getBatchById(id);
+  const res = await getBatchOrdersAction(id);
 
-  if (!batch) {
-    notFound();
+  if (!res.isSuccess) {
+    // 404 is also another operator's batch, 400 is an invalid id
+    if (res.error.status === 404 || res.error.status === 400) notFound();
+    return <EmptyData message={res.error.message} isError hideBtn />;
   }
-
-  const batchOrders = orders.filter((order) => order.batchId === batch._id);
-  const revenue = batchOrders
-    .filter((order) => order.paymentStatus === "paid")
-    .reduce((sum, order) => sum + order.totalAmount, 0);
+  const { batch, revenue, orders: batchOrders } = res.data;
 
   const summary: TStat[] = [
     {
