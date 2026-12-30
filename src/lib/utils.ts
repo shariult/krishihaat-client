@@ -1,5 +1,4 @@
 import { statusData } from "@/data/appData";
-import { batches } from "@/data/mockData";
 import { TBatch, TStatusItem, TStatusType } from "@/types";
 
 type TSendRequest<T> =
@@ -143,10 +142,6 @@ function getStatus(type: TStatusType, slug: string): TStatusItem {
   return found ?? { id: 0, title: slug, slug, className: "badge-neutral" };
 }
 
-function getBatchById(id: string): TBatch | undefined {
-  return batches.find((batch) => batch._id === id);
-}
-
 function getSoldPercent(batch: TBatch) {
   return Math.round(
     ((batch.totalKg - batch.availableKg) / batch.totalKg) * 100,
@@ -165,6 +160,5 @@ export {
   isValidHttpsUrl,
   toBanglaNum,
   getStatus,
-  getBatchById,
   getSoldPercent,
 };
