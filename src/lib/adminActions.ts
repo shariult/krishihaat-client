@@ -2,27 +2,12 @@ import type { TCrop, TUser } from "@/types";
 import { getTokenFromServer } from "./authActions";
 import { getTokenFromClient } from "./authActionsClient";
 import { sendRequest } from "./utils";
+import authOptions from "./authOptions";
 
 export type TCropInput = Pick<
   TCrop,
   "name" | "category" | "image" | "season" | "description" | "isActive"
 >;
-
-/* Request options with the JWT, and a JSON body if there is one */
-function authOptions(
-  token: string | undefined,
-  method: string = "GET",
-  body?: unknown,
-): RequestInit {
-  return {
-    method,
-    headers: {
-      "Content-Type": "application/json",
-      authorization: `Bearer ${token}`,
-    },
-    body: body ? JSON.stringify(body) : undefined,
-  };
-}
 
 /* ===== used by server components ===== */
 async function listCropsAdminAction() {
