@@ -40,6 +40,13 @@ const INITIAL_FORM_VALUES = {
   password: "",
 };
 
+// seeded demo accounts (server/src/seeds/seedData.ts)
+const DEMO_ACCOUNTS = [
+  { label: "Buyer", email: "tahmina@example.com", password: "Buyer@123" },
+  { label: "Operator", email: "karim@example.com", password: "Operator@123" },
+  { label: "Admin", email: "admin@example.com", password: "Admin@123" },
+];
+
 function UserForm({ authType, className, children, ...rest }: UserFormProps) {
   const router = useRouter();
   const isSignUp = authType === "signup";
@@ -75,12 +82,13 @@ function UserForm({ authType, className, children, ...rest }: UserFormProps) {
     setFieldErrors(validationErrors);
     if (Object.values(validationErrors).some(Boolean)) return;
 
+    await signIn(email, formValues.password);
+  }
+
+  async function signIn(email: string, password: string) {
     setIsLoading(true);
 
-    const { error } = await authClient.signIn.email({
-      email,
-      password: formValues.password,
-    });
+    const { error } = await authClient.signIn.email({ email, password });
     setIsLoading(false);
 
     if (error) {
@@ -91,6 +99,12 @@ function UserForm({ authType, className, children, ...rest }: UserFormProps) {
     toast.success("Sign in successful!");
     router.push(redirectPath);
     router.refresh();
+  }
+
+  async function handleDemoSignIn(email: string, password: string) {
+    setFieldErrors({});
+    setFormValues((prev) => ({ ...prev, email, password }));
+    await signIn(email, password);
   }
 
   async function handleSignUp() {
@@ -319,6 +333,25 @@ function UserForm({ authType, className, children, ...rest }: UserFormProps) {
       </button>
 
       {children}
+
+      {!isSignUp && (
+        <fieldset className="sm:col-span-2">
+          <legend className="label mb-2">Try a demo account</legend>
+          <div className="grid grid-cols-3 gap-3">
+            {DEMO_ACCOUNTS.map((item) => (
+              <button
+                key={item.email}
+                type="button"
+                className="btn btn-outline"
+                onClick={() => handleDemoSignIn(item.email, item.password)}
+                disabled={isLoading}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
+        </fieldset>
+      )}
     </form>
   );
 }
