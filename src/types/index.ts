@@ -153,6 +153,15 @@ type TBatch = {
   createdAt: string;
 };
 
+/* A batch as the public API returns it, with crop and farm details */
+type TPublicBatch = TBatch & {
+  cropName: string;
+  category: string;
+  farmName: string;
+  operatorName: string;
+  operatorDistrict: string;
+};
+
 type TCrop = {
   _id: string;
   name: string;
@@ -221,6 +230,7 @@ export type {
   TUser,
   TCrop,
   TBatch,
+  TPublicBatch,
   TOrder,
   TPayment,
 };

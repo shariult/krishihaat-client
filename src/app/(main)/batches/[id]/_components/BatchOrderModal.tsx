@@ -4,11 +4,12 @@ import FormEl from "@/components/ui/form/FormEl";
 import FormGroup from "@/components/ui/form/FormGroup";
 import { districts } from "@/data/appData";
 import { formatPrice } from "@/lib/utils";
-import { TBatch, TUser } from "@/types";
+import type { AuthUser } from "@/lib/authClient";
+import { TPublicBatch } from "@/types";
 
 type BatchOrderModalProps = {
-  batch: TBatch;
-  user: TUser;
+  batch: TPublicBatch;
+  user: AuthUser;
   className?: string;
 } & ComponentPropsWithoutRef<"div">;
 
@@ -61,14 +62,14 @@ function BatchOrderModal(props: BatchOrderModalProps) {
                 name="buyerPhone"
                 className="input w-full"
                 placeholder="01XXXXXXXXX"
-                defaultValue={user.phone}
+                defaultValue={user.phone ?? ""}
               />
             </FormGroup>
             <FormGroup labelText="Delivery district">
               <select
                 name="deliveryDistrict"
                 className="select w-full"
-                defaultValue={user.district}
+                defaultValue={user.district ?? ""}
               >
                 {districts.map((item) => (
                   <option key={item} value={item}>
@@ -84,7 +85,7 @@ function BatchOrderModal(props: BatchOrderModalProps) {
                 className="textarea w-full"
                 rows={2}
                 placeholder="House, road, area"
-                defaultValue={user.address}
+                defaultValue={user.address ?? ""}
               ></textarea>
             </FormGroup>
 

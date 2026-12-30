@@ -1,4 +1,4 @@
-import type { TBatch, TCrop } from "@/types";
+import type { TBatch, TCrop, TPublicBatch } from "@/types";
 import { getTokenFromServer } from "./authActions";
 import { getTokenFromClient } from "./authActionsClient";
 import authOptions from "./authOptions";
@@ -21,6 +21,27 @@ export type TBatchInput = Pick<
   | "minOrderKg"
   | "deliveryCharge"
 >;
+
+export type TBatchList = {
+  batches: TPublicBatch[];
+  total: number;
+  page: number;
+  totalPages: number;
+};
+
+/* ===== public, used by server components ===== */
+async function listBatchesAction(query: Record<string, string> = {}) {
+  const params = new URLSearchParams(query);
+  return sendRequest<TBatchList>(`/api/batches?${params}`, {
+    cache: "no-store",
+  });
+}
+
+async function getBatchAction(id: string) {
+  return sendRequest<TPublicBatch>(`/api/batches/${encodeURIComponent(id)}`, {
+    cache: "no-store",
+  });
+}
 
 /* ===== used by server components ===== */
 async function listCropsAction() {
@@ -66,6 +87,8 @@ async function updateBatchStatusAction(id: string, status: TBatch["status"]) {
 }
 
 export {
+  listBatchesAction,
+  getBatchAction,
   listCropsAction,
   listOperatorBatchesAction,
   createBatchAction,

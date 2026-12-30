@@ -3,17 +3,20 @@ import Link from "next/link";
 import Image from "next/image";
 import Container from "@/components/ui/common/Container";
 import SectionTitle from "@/components/ui/common/SectionTitle";
-import { crops } from "@/data/mockData";
+import placeholder from "@/assets/img/placeholder.svg";
+import { listCropsAction } from "@/lib/batchActions";
 
 type SectionCropsProps = {
   className?: string;
   elClassName?: string;
 } & ComponentPropsWithoutRef<"section">;
 
-const seasonalCrops = crops.filter((crop) => crop.isActive).slice(0, 8);
-
-function SectionCrops(props: SectionCropsProps) {
+async function SectionCrops(props: SectionCropsProps) {
   const { className, elClassName } = props;
+
+  const res = await listCropsAction(); // active crops only
+  if (!res.isSuccess || res.data.length === 0) return null;
+  const seasonalCrops = res.data.slice(0, 8);
 
   return (
     <Container
@@ -35,7 +38,7 @@ function SectionCrops(props: SectionCropsProps) {
             className="group relative block aspect-4/5 overflow-hidden rounded-box bg-base-200"
           >
             <Image
-              src={crop.image}
+              src={crop.image || placeholder}
               alt={crop.name}
               fill
               sizes="(min-width: 768px) 25vw, 50vw"

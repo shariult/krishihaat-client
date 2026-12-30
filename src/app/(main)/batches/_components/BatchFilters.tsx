@@ -1,5 +1,8 @@
+"use client";
+
 import React, { ComponentPropsWithoutRef } from "react";
 import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 import { PiMagnifyingGlassBold } from "react-icons/pi";
 import FormEl from "@/components/ui/form/FormEl";
 import FormGroup from "@/components/ui/form/FormGroup";
@@ -10,17 +13,28 @@ type BatchFiltersProps = {
 } & ComponentPropsWithoutRef<"form">;
 
 /*
- * A plain GET form: submitting it puts search, category, district and sort
- * in the URL, and leaving out `page` sends the buyer back to page 1.
- * The server reads those params later (Challenge 1 and 3).
+ * Keeps search, category, district and sort in the URL, so a reload shows
+ * the same results. `page` is left out, which goes back to page 1.
  */
 function BatchFilters(props: BatchFiltersProps) {
   const { className, ...rest } = props;
+  const router = useRouter();
+  const searchParams = useSearchParams();
+
+  function handleSubmit(e: React.SubmitEvent<HTMLFormElement>) {
+    e.preventDefault();
+
+    const params = new URLSearchParams();
+    new FormData(e.currentTarget).forEach((value, key) => {
+      const text = String(value).trim();
+      if (text) params.set(key, text);
+    });
+    router.push(`/batches?${params}`);
+  }
 
   return (
     <FormEl
-      method="GET"
-      action="/batches"
+      onSubmit={handleSubmit}
       className={`grid gap-4 rounded-box border border-base-300 bg-base-50 p-5 sm:grid-cols-2 lg:grid-cols-12 ${className ? className : ""}`}
       {...rest}
     >
@@ -30,13 +44,18 @@ function BatchFilters(props: BatchFiltersProps) {
           <input
             type="search"
             name="search"
+            defaultValue={searchParams.get("search") ?? ""}
             placeholder="Batch title or crop name"
           />
         </label>
       </FormGroup>
 
       <FormGroup labelText="Category" className="lg:col-span-2">
-        <select name="category" className="select w-full" defaultValue="">
+        <select
+          name="category"
+          className="select w-full"
+          defaultValue={searchParams.get("category") ?? ""}
+        >
           <option value="">All categories</option>
           {cropCategories.map((item) => (
             <option key={item.id} value={item.title}>
@@ -47,7 +66,11 @@ function BatchFilters(props: BatchFiltersProps) {
       </FormGroup>
 
       <FormGroup labelText="District" className="lg:col-span-2">
-        <select name="district" className="select w-full" defaultValue="">
+        <select
+          name="district"
+          className="select w-full"
+          defaultValue={searchParams.get("district") ?? ""}
+        >
           <option value="">All districts</option>
           {districts.map((item) => (
             <option key={item} value={item}>
@@ -58,7 +81,11 @@ function BatchFilters(props: BatchFiltersProps) {
       </FormGroup>
 
       <FormGroup labelText="Sort by" className="lg:col-span-2">
-        <select name="sort" className="select w-full" defaultValue="">
+        <select
+          name="sort"
+          className="select w-full"
+          defaultValue={searchParams.get("sort") ?? ""}
+        >
           {batchSortOptions.map((item) => (
             <option key={item.value} value={item.value}>
               {item.label}

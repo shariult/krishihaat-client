@@ -12,10 +12,11 @@ import {
 } from "react-icons/pi";
 import StatusBadge from "@/components/ui/common/StatusBadge";
 import { formatDate, formatPrice } from "@/lib/utils";
-import { TBatch } from "@/types";
+import { TPublicBatch } from "@/types";
+import placeholder from "@/assets/img/placeholder.svg";
 
 type BatchCardProps = {
-  batch: TBatch;
+  batch: TPublicBatch;
   className?: string;
 } & ComponentPropsWithoutRef<"div">;
 
@@ -34,7 +35,7 @@ function BatchCard(props: BatchCardProps) {
       >
         <div className="relative aspect-4/3 w-full overflow-hidden bg-base-200">
           <Image
-            src={batch.image}
+            src={batch.image || placeholder}
             alt={batch.title}
             fill
             sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"

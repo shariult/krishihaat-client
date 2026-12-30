@@ -3,20 +3,30 @@ import Link from "next/link";
 import { PiBasketBold } from "react-icons/pi";
 import PageHeader from "@/components/ui/common/PageHeader";
 import Container from "@/components/ui/common/Container";
+import EmptyData from "@/components/ui/common/EmptyData";
 import Pagination from "@/components/ui/common/Pagination";
 import BatchCard from "@/components/layout/batch/BatchCard";
+import { listBatchesAction } from "@/lib/batchActions";
 import BatchFilters from "./_components/BatchFilters";
-import { openBatches } from "@/data/mockData";
 
-/* Static preview of page 1 of 2, 9 batches per page */
-const limit = 9;
-const page = 1;
-const total = openBatches.length;
-const totalPages = Math.ceil(total / limit);
-const pageBatches = openBatches.slice((page - 1) * limit, page * limit);
-const urlQuery = new URLSearchParams();
+const queryKeys = ["search", "category", "district", "sort", "page"];
 
-function BatchesPage() {
+type BatchesPageProps = {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+};
+
+async function BatchesPage(props: BatchesPageProps) {
+  const searchParams = await props.searchParams;
+
+  // only the known keys are passed on to the API
+  const query: Record<string, string> = {};
+  queryKeys.forEach((key) => {
+    const value = searchParams[key];
+    if (typeof value === "string" && value) query[key] = value;
+  });
+
+  const res = await listBatchesAction({ ...query, limit: "9" });
+
   return (
     <>
       <PageHeader
@@ -26,18 +36,27 @@ function BatchesPage() {
       />
 
       <Container className="py-12">
-        <BatchFilters className="mb-8" />
+        {/* the key resets the inputs when the URL changes */}
+        <BatchFilters key={new URLSearchParams(query).toString()} className="mb-8" />
 
-        <p className="mb-6 text-sm text-muted" aria-live="polite">
-          Showing {pageBatches.length} of {total} open batches
-        </p>
-
-        {pageBatches.length > 0 ? (
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {pageBatches.map((batch) => (
-              <BatchCard key={batch._id} batch={batch} />
-            ))}
-          </div>
+        {!res.isSuccess ? (
+          <EmptyData message={res.error.message} isError hideBtn />
+        ) : res.data.batches.length > 0 ? (
+          <>
+            <p className="mb-6 text-sm text-muted" aria-live="polite">
+              Showing {res.data.batches.length} of {res.data.total} open batches
+            </p>
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {res.data.batches.map((batch) => (
+                <BatchCard key={batch._id} batch={batch} />
+              ))}
+            </div>
+            <Pagination
+              page={res.data.page}
+              totalPages={res.data.totalPages}
+              urlQuery={new URLSearchParams(query)}
+            />
+          </>
         ) : (
           <div className="flex flex-col items-center rounded-box border border-dashed border-base-300 bg-base-50 px-6 py-20 text-center">
             <span className="mb-5 grid h-16 w-16 place-items-center rounded-full bg-primary/10 text-primary">
@@ -53,8 +72,6 @@ function BatchesPage() {
             </Link>
           </div>
         )}
-
-        <Pagination page={page} totalPages={totalPages} urlQuery={urlQuery} />
       </Container>
     </>
   );

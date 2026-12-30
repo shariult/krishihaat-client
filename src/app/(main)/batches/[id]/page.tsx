@@ -12,8 +12,12 @@ import Breadcrumbs from "@/components/ui/common/Breadcrumbs";
 import Container from "@/components/ui/common/Container";
 import StatusBadge from "@/components/ui/common/StatusBadge";
 import BatchOrderModal from "./_components/BatchOrderModal";
-import { mockUser } from "@/data/mockData";
-import { formatDate, formatPrice, getBatchById } from "@/lib/utils";
+import Link from "next/link";
+import placeholder from "@/assets/img/placeholder.svg";
+import EmptyData from "@/components/ui/common/EmptyData";
+import { getCurrentUser } from "@/lib/authActions";
+import { getBatchAction } from "@/lib/batchActions";
+import { formatDate, formatPrice } from "@/lib/utils";
 
 type BatchDetailsPageProps = {
   params: Promise<{ id: string }>;
@@ -21,11 +25,25 @@ type BatchDetailsPageProps = {
 
 async function BatchDetailsPage(props: BatchDetailsPageProps) {
   const { id } = await props.params;
-  const batch = getBatchById(id);
+  const res = await getBatchAction(id);
 
-  if (!batch) {
-    notFound();
+  if (!res.isSuccess) {
+    // 400 is an id that isn't a valid MongoDB id
+    if (res.error.status === 404 || res.error.status === 400) notFound();
+    return <EmptyData message={res.error.message} isError hideBtn />;
   }
+  const batch = res.data;
+  const session = await getCurrentUser();
+
+  // why the batch can't be ordered, if it can't
+  const closedReason =
+    batch.status !== "open"
+      ? "This batch is no longer open"
+      : batch.availableKg === 0
+        ? "Sold out"
+        : new Date(batch.harvestDate) <= new Date()
+          ? "The harvest date has passed"
+          : null;
 
   const facts = [
     { id: 1, label: "District", value: batch.district, icon: PiMapPinBold },
@@ -65,7 +83,7 @@ async function BatchDetailsPage(props: BatchDetailsPageProps) {
           <div className="lg:col-span-3">
             <div className="relative mb-8 aspect-4/3 w-full overflow-hidden rounded-box bg-base-200">
               <Image
-                src={batch.image}
+                src={batch.image || placeholder}
                 alt={batch.title}
                 fill
                 priority
@@ -132,14 +150,26 @@ async function BatchDetailsPage(props: BatchDetailsPageProps) {
                 </p>
               </div>
 
-              {batch.status !== "open" ? (
+              {closedReason ? (
                 <button type="button" className="btn btn-block" disabled>
-                  This batch is no longer open
+                  {closedReason}
                 </button>
-              ) : batch.availableKg === 0 ? (
-                <button type="button" className="btn btn-block" disabled>
-                  Sold out
-                </button>
+              ) : !session ? (
+                <Link
+                  href={`/signin?redirect=/batches/${batch._id}`}
+                  className="btn btn-block border-0 bg-primary text-primary-content hover:bg-primary-hover"
+                >
+                  Pre-order Now
+                </Link>
+              ) : session.user.role !== "user" ? (
+                <>
+                  <button type="button" className="btn btn-block" disabled>
+                    Pre-order Now
+                  </button>
+                  <p className="mt-2 text-center text-sm text-warning">
+                    Only buyers can place orders.
+                  </p>
+                </>
               ) : (
                 <label
                   htmlFor="order-modal"
@@ -163,7 +193,7 @@ async function BatchDetailsPage(props: BatchDetailsPageProps) {
                 </li>
                 <li className="flex items-center gap-2">
                   <PiMapPinBold className="text-base text-primary" />
-                  {batch.district}
+                  {batch.operatorDistrict || batch.district}
                 </li>
               </ul>
             </div>
@@ -171,7 +201,9 @@ async function BatchDetailsPage(props: BatchDetailsPageProps) {
         </div>
       </Container>
 
-      <BatchOrderModal batch={batch} user={mockUser} />
+      {!closedReason && session?.user.role === "user" && (
+        <BatchOrderModal batch={batch} user={session.user} />
+      )}
     </>
   );
 }

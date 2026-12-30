@@ -7,18 +7,18 @@ import { MotionConfig, motion } from "motion/react";
 import { PiCheckCircleBold } from "react-icons/pi";
 import Container from "@/components/ui/common/Container";
 import { trustPoints } from "@/data/appData";
-import { batches } from "@/data/mockData";
+import placeholder from "@/assets/img/placeholder.svg";
+import type { TPublicBatch } from "@/types";
 import { formatDate, formatPrice } from "@/lib/utils";
 
 type HeroProps = {
+  featured?: TPublicBatch; // the newest open batch
   className?: string;
   elClassName?: string;
 } & ComponentPropsWithoutRef<"section">;
 
-const featured = batches[0];
-
 function Hero(props: HeroProps) {
-  const { className, elClassName } = props;
+  const { featured, className, elClassName } = props;
 
   return (
     <MotionConfig reducedMotion="user">
@@ -70,8 +70,8 @@ function Hero(props: HeroProps) {
         >
           <div className="relative aspect-5/4 w-full overflow-hidden rounded-box">
             <Image
-              src={featured.image}
-              alt={featured.cropName}
+              src={featured?.image || placeholder}
+              alt={featured?.cropName ?? "Fresh harvest"}
               fill
               priority
               sizes="(min-width: 1024px) 50vw, 100vw"
@@ -79,34 +79,36 @@ function Hero(props: HeroProps) {
             />
           </div>
 
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.6 }}
-            className="mx-4 -mt-16 rounded-box border border-base-300 bg-base-50 p-5 shadow-lg sm:absolute sm:bottom-5 sm:left-5 sm:mx-0 sm:mt-0 sm:w-72"
-          >
-            <p className="text-sm font-medium text-primary">
-              Open for pre-order
-            </p>
-            <p className="heading-3 mb-3 line-clamp-2">{featured.title}</p>
-            <progress
-              className="progress progress-primary mb-2 w-full"
-              value={featured.availableKg}
-              max={featured.totalKg}
-            ></progress>
-            <p className="mb-3 text-sm text-muted">
-              {featured.availableKg.toLocaleString("en-IN")} of{" "}
-              {featured.totalKg.toLocaleString("en-IN")} kg still available
-            </p>
-            <div className="flex items-center justify-between text-sm">
-              <span className="text-muted">
-                Harvest {formatDate(featured.harvestDate)}
-              </span>
-              <span className="font-semibold">
-                {formatPrice(featured.pricePerKg)} /kg
-              </span>
-            </div>
-          </motion.div>
+          {featured && (
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.6 }}
+              className="mx-4 -mt-16 rounded-box border border-base-300 bg-base-50 p-5 shadow-lg sm:absolute sm:bottom-5 sm:left-5 sm:mx-0 sm:mt-0 sm:w-72"
+            >
+              <p className="text-sm font-medium text-primary">
+                Open for pre-order
+              </p>
+              <p className="heading-3 mb-3 line-clamp-2">{featured.title}</p>
+              <progress
+                className="progress progress-primary mb-2 w-full"
+                value={featured.availableKg}
+                max={featured.totalKg}
+              ></progress>
+              <p className="mb-3 text-sm text-muted">
+                {featured.availableKg.toLocaleString("en-IN")} of{" "}
+                {featured.totalKg.toLocaleString("en-IN")} kg still available
+              </p>
+              <div className="flex items-center justify-between text-sm">
+                <span className="text-muted">
+                  Harvest {formatDate(featured.harvestDate)}
+                </span>
+                <span className="font-semibold">
+                  {formatPrice(featured.pricePerKg)} /kg
+                </span>
+              </div>
+            </motion.div>
+          )}
         </motion.div>
       </Container>
     </MotionConfig>
