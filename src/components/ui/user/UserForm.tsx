@@ -12,6 +12,7 @@ import FormGroup from "@/components/ui/form/FormGroup";
 import { accountTypeOptions, districts } from "@/data/appData";
 import { isValidEmail, isValidPassword, isValidStr } from "@/lib/utils";
 import authClient from "@/lib/authClient";
+import getRedirectPath from "@/lib/getRedirectPath";
 
 type UserFormProps = {
   authType: "signin" | "signup";
@@ -50,12 +51,13 @@ function UserForm({ authType, className, children, ...rest }: UserFormProps) {
 
   const qString = useSearchParams();
   const toastType = qString.get("toast");
+  const redirectPath = getRedirectPath(qString.get("redirect"));
   useEffect(() => {
     if (toastType === "auth") {
-      toast.error("Please sign in first!");
-      router.replace("/login");
+      // the id stops the same toast from showing twice
+      toast.error("Please sign in first!", { id: "auth" });
     }
-  }, [toastType, router]);
+  }, [toastType]);
 
   function handleInputChange(
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>,
@@ -65,11 +67,18 @@ function UserForm({ authType, className, children, ...rest }: UserFormProps) {
   }
 
   async function handleSignIn() {
-    setFieldErrors({});
+    const email = formValues.email.trim();
+    const validationErrors: UserFormFieldErrors = {
+      email: isValidEmail(email) ? undefined : "Email is invalid",
+      password: formValues.password ? undefined : "Enter your password",
+    };
+    setFieldErrors(validationErrors);
+    if (Object.values(validationErrors).some(Boolean)) return;
+
     setIsLoading(true);
 
     const { error } = await authClient.signIn.email({
-      email: formValues.email.trim(),
+      email,
       password: formValues.password,
     });
     setIsLoading(false);
@@ -80,7 +89,7 @@ function UserForm({ authType, className, children, ...rest }: UserFormProps) {
     }
 
     toast.success("Sign in successful!");
-    router.push("/");
+    router.push(redirectPath);
     router.refresh();
   }
 
@@ -141,7 +150,7 @@ function UserForm({ authType, className, children, ...rest }: UserFormProps) {
     }
 
     toast.success("Account created!");
-    router.push("/");
+    router.push(redirectPath);
     router.refresh();
   }
 
@@ -159,6 +168,7 @@ function UserForm({ authType, className, children, ...rest }: UserFormProps) {
       className={`grid gap-4 sm:grid-cols-2 ${className ?? ""}`}
       {...rest}
       onSubmit={handleSubmit}
+      noValidate
     >
       {isSignUp && (
         <>

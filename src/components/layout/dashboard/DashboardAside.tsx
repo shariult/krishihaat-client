@@ -11,9 +11,11 @@ import {
   operatorSidebarConfig,
   userSidebarConfig,
 } from "@/data/dashboardSidebar";
-import { dashboardUser } from "@/data/mockData";
+import useSignOut from "@/components/ui/user/useSignOut";
+import type { TRole } from "@/types";
 
 type DashboardAsideProps = {
+  role: TRole;
   className?: string;
 } & ComponentPropsWithoutRef<"div">;
 
@@ -27,9 +29,10 @@ const sidebars = {
 };
 
 function DashboardAside(props: DashboardAsideProps) {
-  const { className, ...rest } = props;
+  const { role, className, ...rest } = props;
+  const signOut = useSignOut();
   const pathname = usePathname();
-  const sidebarConfig = sidebars[dashboardUser.role];
+  const sidebarConfig = sidebars[role];
 
   function linkClass(href: string, isOverview: boolean) {
     const isActive = isOverview
@@ -101,7 +104,7 @@ function DashboardAside(props: DashboardAsideProps) {
         <div className="border-t border-base-300 p-3">
           <ul className="menu w-full gap-1 p-0">
             <li>
-              <button type="button" title="Logout">
+              <button type="button" title="Logout" onClick={signOut}>
                 <PiSignOutBold className="shrink-0 text-xl" />
                 <span className={hideWhenCollapsed}>Logout</span>
               </button>

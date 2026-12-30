@@ -1,3 +1,5 @@
+"use client";
+
 import React, { ComponentPropsWithoutRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
@@ -10,15 +12,18 @@ import {
 } from "react-icons/pi";
 import ThemeToggle from "@/components/ui/common/ThemeToggle";
 import StatusBadge from "@/components/ui/common/StatusBadge";
-import { dashboardUser } from "@/data/mockData";
+import UserDemoImg from "@/components/ui/user/UserDemoImg";
+import useSignOut from "@/components/ui/user/useSignOut";
+import type { AuthUser } from "@/lib/authClient";
 
 type DashboardNavProps = {
+  user: AuthUser;
   className?: string;
 } & ComponentPropsWithoutRef<"header">;
 
 function DashboardNav(props: DashboardNavProps) {
-  const { className, ...rest } = props;
-  const user = dashboardUser;
+  const { user, className, ...rest } = props;
+  const signOut = useSignOut();
 
   return (
     <header
@@ -60,19 +65,23 @@ function DashboardNav(props: DashboardNavProps) {
           >
             <span className="avatar">
               <span className="w-9 rounded-full ring-2 ring-primary/30">
-                <Image
-                  src={user.image}
-                  alt={user.name}
-                  width={36}
-                  height={36}
-                />
+                {user.image ? (
+                  <Image
+                    src={user.image}
+                    alt={user.name}
+                    width={36}
+                    height={36}
+                  />
+                ) : (
+                  <UserDemoImg name={user.name} className="h-9 w-9" />
+                )}
               </span>
             </span>
             <span className="hidden text-left leading-tight sm:block">
               <span className="block text-sm font-medium">{user.name}</span>
               <StatusBadge
                 type="role"
-                status={user.role}
+                status={user.role as string}
                 className="badge-xs mt-0.5"
               />
             </span>
@@ -89,7 +98,7 @@ function DashboardNav(props: DashboardNavProps) {
               </Link>
             </li>
             <li>
-              <button type="button">
+              <button type="button" onClick={signOut}>
                 <PiSignOutBold />
                 Logout
               </button>

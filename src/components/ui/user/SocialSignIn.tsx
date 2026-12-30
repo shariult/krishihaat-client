@@ -1,9 +1,11 @@
 "use client";
 
 import React, { ComponentPropsWithoutRef } from "react";
+import { useSearchParams } from "next/navigation";
 import toast from "react-hot-toast";
 import { GoogleSvg } from "@/components/ui/common/SVGIcons";
 import authClient from "@/lib/authClient";
+import getRedirectPath from "@/lib/getRedirectPath";
 
 type SocialSignInProps = {
   className?: string;
@@ -12,10 +14,13 @@ type SocialSignInProps = {
 
 function SocialSignIn(props: SocialSignInProps) {
   const { className, children, ...rest } = props;
+  const searchParams = useSearchParams();
 
   async function socialSignInHandler(provider: string) {
-    const { data, error } = await authClient.signIn.social({
+    const { error } = await authClient.signIn.social({
       provider,
+      callbackURL: getRedirectPath(searchParams.get("redirect")),
+      errorCallbackURL: "/signin",
     });
     if (error) {
       toast.error(error.message ?? "Something went wrong!");
@@ -25,6 +30,7 @@ function SocialSignIn(props: SocialSignInProps) {
   }
   return (
     <button
+      type="button"
       className={`btn btn-outline ${className ? className : ""}`}
       onClick={() => {
         socialSignInHandler("google");

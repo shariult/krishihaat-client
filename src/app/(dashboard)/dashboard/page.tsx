@@ -1,9 +1,12 @@
 import { redirect } from "next/navigation";
-import { dashboardUser } from "@/data/mockData";
+import { getCurrentUser } from "@/lib/authActions";
 
-/* Sends each role to its own overview. The real role will come from the session. */
-function DashboardPage() {
-  redirect(`/dashboard/${dashboardUser.role}`);
+/* Sends each role to its own overview */
+async function DashboardPage() {
+  const session = await getCurrentUser();
+  if (!session) redirect("/signin?toast=auth");
+
+  redirect(`/dashboard/${session.user.role}`);
 }
 
 export default DashboardPage;

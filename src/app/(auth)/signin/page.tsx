@@ -1,4 +1,4 @@
-import React from "react";
+import React, { Suspense } from "react";
 import Link from "next/link";
 import CompanyLogo from "@/components/ui/common/CompanyLogo";
 import AuthAside from "../_components/AuthAside";
@@ -35,13 +35,17 @@ function SigninPage() {
           </p>
 
           <div className="mt-8">
-            <SocialSignIn className="w-full" />
+            <Suspense>
+              <SocialSignIn className="w-full" />
+            </Suspense>
             <div className="divider my-6 text-xs text-muted">
               or use your email
             </div>
           </div>
 
-          <UserForm authType="signin" />
+          <Suspense>
+            <UserForm authType="signin" />
+          </Suspense>
         </div>
       </main>
     </div>

@@ -1,9 +1,8 @@
 "use client";
 
 import React, { ComponentPropsWithoutRef } from "react";
-import { useRouter } from "next/navigation";
 import { PiSignOutBold } from "react-icons/pi";
-import authClient from "@/lib/authClient";
+import useSignOut from "@/components/ui/user/useSignOut";
 
 type UserSignOutProps = {
   className?: string;
@@ -12,19 +11,13 @@ type UserSignOutProps = {
 
 function UserSignOut(props: UserSignOutProps) {
   const { className, children, ...rest } = props;
-  const router = useRouter();
-
-  async function signOutHandler() {
-    await authClient.signOut();
-    router.push("/");
-    router.refresh();
-  }
+  const signOut = useSignOut();
 
   return (
     <button
       type="button"
       className={`text-error text-base ${className ? className : ""}`}
-      onClick={signOutHandler}
+      onClick={signOut}
       {...rest}
     >
       <PiSignOutBold />

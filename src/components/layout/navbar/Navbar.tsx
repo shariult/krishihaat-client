@@ -3,7 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import {
   PiChartBarBold,
   PiListBold,
@@ -17,9 +17,10 @@ import { navLinks } from "@/data/appData";
 import authClient from "@/lib/authClient";
 import Loading from "@/components/ui/common/Loading";
 import UserDemoImg from "@/components/ui/user/UserDemoImg";
+import useSignOut from "@/components/ui/user/useSignOut";
 
 function Navbar() {
-  const router = useRouter();
+  const signOutHandler = useSignOut();
   const pathname = usePathname();
 
   function linkClass(href: string) {
@@ -31,12 +32,6 @@ function Navbar() {
   }
 
   const { data: authData, isPending } = authClient.useSession();
-
-  async function signOutHandler() {
-    await authClient.signOut();
-    router.push("/");
-    router.refresh();
-  }
 
   return (
     <header className="sticky top-0 z-40 border-b border-base-300 bg-base-50/95 backdrop-blur">
@@ -81,16 +76,12 @@ function Navbar() {
           </ul>
         </div>
 
-        {isPending && !authData && (
-          <div className="navbar-end">
-            <Loading className="flex gap-2 items-center" />
-          </div>
-        )}
-
         <div className="navbar-end">
           <ThemeToggle />
 
-          {!isPending && authData?.user ? (
+          {isPending && !authData ? (
+            <Loading className="flex gap-2 items-center" />
+          ) : authData?.user ? (
             <div className="dropdown dropdown-end">
               <div
                 tabIndex={0}
@@ -124,7 +115,7 @@ function Navbar() {
                     <span className="text-xs text-muted">
                       {authData?.user.email}
                     </span>
-                    <StatusBadge type="role" status={authData?.user.role} />
+                    <StatusBadge type="role" status={authData?.user.role as string} />
                   </div>
                 </li>
                 <li>
